@@ -217,14 +217,21 @@ function SettingsPage() {
           ))}
       </section>
 
-      {version !== null && (
-        <section className="block">
-          <header className="block-head">
-            <p className="eyebrow">about · 关于</p>
-          </header>
-          <p className="settings-version">版本 {version}</p>
-        </section>
-      )}
+      <section className="block">
+        <header className="block-head">
+          <p className="eyebrow">about · 关于</p>
+        </header>
+        {version !== null && <p className="settings-version">版本 {version}</p>}
+        <p className="settings-version">
+          <a
+            href="https://github.com/yoruuuchan/yoru-studio-oss"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            源代码 · AGPL-3.0-only
+          </a>
+        </p>
+      </section>
     </>
   );
 }

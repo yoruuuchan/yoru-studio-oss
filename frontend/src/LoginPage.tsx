@@ -78,6 +78,15 @@ function LoginPage({ onLoggedIn }: Props) {
           {submitting ? '登入中…' : '登入'}
         </button>
       </form>
+      <p className="muted small">
+        <a
+          href="https://github.com/yoruuuchan/yoru-studio-oss"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          source · AGPL-3.0-only
+        </a>
+      </p>
     </div>
   );
 }
