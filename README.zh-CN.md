@@ -289,4 +289,4 @@ Pull request：一个文件的 bug 修复以上，请先开 issue 对齐方向�
 
 ## 署名
 
-由 Yoru 与 AI 协作构建。
+由 Yoru、Claude Fable 5 和 GPT 5.6 Sol 共同构建——我们三个。

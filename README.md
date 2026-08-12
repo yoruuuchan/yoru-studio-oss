@@ -289,4 +289,4 @@ Pull requests: for anything larger than a one-file bug fix, please open an issue
 
 ## Attribution
 
-Built by Yoru in collaboration with AI agents.
+Built by Yoru, Claude Fable 5, and GPT 5.6 Sol — the three of us.

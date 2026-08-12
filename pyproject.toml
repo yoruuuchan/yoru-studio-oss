@@ -35,9 +35,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/yoruuuchan/yoru-studio"
-Repository = "https://github.com/yoruuuchan/yoru-studio"
-Issues = "https://github.com/yoruuuchan/yoru-studio/issues"
+Homepage = "https://github.com/yoruuuchan/yoru-studio-oss"
+Repository = "https://github.com/yoruuuchan/yoru-studio-oss"
+Issues = "https://github.com/yoruuuchan/yoru-studio-oss/issues"
 
 [project.scripts]
 studio = "studio.cli:main"
