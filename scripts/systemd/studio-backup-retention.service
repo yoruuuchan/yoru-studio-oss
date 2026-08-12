@@ -1,0 +1,15 @@
+[Unit]
+Description=Yoru Studio: restic retention and prune
+Documentation=file:///opt/studio-backup/backup-retention-linux.sh
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# See studio-backup-daily.service: without HOME restic runs cacheless, which
+# hurts prune most of all.
+Environment=HOME=/root
+ExecStart=/opt/studio-backup/backup-retention-linux.sh
+TimeoutStartSec=3h
+Nice=10
+IOSchedulingClass=idle

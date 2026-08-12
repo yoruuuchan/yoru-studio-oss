@@ -1,0 +1,15 @@
+[Unit]
+Description=Yoru Studio: restic repository integrity check
+Documentation=file:///opt/studio-backup/backup-check-linux.sh
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# See studio-backup-daily.service: without HOME restic runs cacheless, and
+# this job is the one that reads the most data back.
+Environment=HOME=/root
+ExecStart=/opt/studio-backup/backup-check-linux.sh
+TimeoutStartSec=6h
+Nice=15
+IOSchedulingClass=idle

@@ -1,0 +1,337 @@
+/* ============================================================
+   Yoru Studio design tokens.
+   ------------------------------------------------------------
+   Design choices worth knowing before you edit these:
+   1. Fonts are SELF-HOSTED woff2 (CSP is default-src 'self',
+      and mainland China cannot rely on Google Fonts).
+   2. --font-ui carries a Chinese fallback stack: the studio UI
+      is Chinese-first. Geist renders latin/digits; CJK falls
+      through to PingFang / MiYaHei.
+   3. --font-jp maps to system JP for now (no bundled JP face).
+   Design vocabulary: two themes (akari / yoru), neumorphic
+   shadow recipes, one type scale, spacing / radii / motion.
+   ============================================================ */
+
+@font-face {
+  font-family: "Geist";
+  src: url("./fonts/geist-sans-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist";
+  src: url("./fonts/geist-sans-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist";
+  src: url("./fonts/geist-sans-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("./fonts/geist-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("./fonts/geist-mono-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* CJK cover: self-hosted Noto Sans SC in three weights matching Geist
+   (400/500/600). Geometric sans, sits with Geist without visual clash.
+   Chinese-simplified subset ~1.1 MB per weight, ~3.4 MB total, downloaded
+   in parallel on first CJK render. font-display: swap so latin is never
+   blocked while the CJK faces are landing. */
+@font-face {
+  font-family: "Noto Sans SC";
+  src: url("./fonts/noto-sans-sc-chinese-simplified-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Sans SC";
+  src: url("./fonts/noto-sans-sc-chinese-simplified-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Sans SC";
+  src: url("./fonts/noto-sans-sc-chinese-simplified-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---------- Family stacks ----------------------------------- */
+:root {
+  --font-ui: "Geist", "Noto Sans SC", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    system-ui, sans-serif;
+  --font-mono: "Geist Mono", "JetBrains Mono", ui-monospace, "SF Mono", Menlo,
+    Consolas, monospace;
+  --font-jp: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", system-ui,
+    sans-serif;
+
+  /* Type scale — compact, console-grade. base = 13px. */
+  --text-2xs: 10px;
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-base: 13px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 19px;
+  --text-2xl: 23px;
+  --text-3xl: 28px;
+  --text-4xl: 34px;
+  --text-5xl: 44px;
+
+  --leading-tight: 1.2;
+  --leading-snug: 1.35;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.7;
+
+  --tracking-tight: -0.012em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.04em;
+  --tracking-caps: 0.08em;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* Spacing — 4px base. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Radii */
+  --radius-xs: 6px;
+  --radius-sm: 9px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --radius-pill: 999px;
+
+  --hit-min: 44px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.42, 1);
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-slow: 420ms;
+}
+
+/* ============================================================
+   AKARI (light) — default
+   ============================================================ */
+:root,
+[data-theme="akari"] {
+  --bg-base: #e8ecf3;
+  --bg-surface: #eff2f8;
+  --bg-elevated: #f6f8fc;
+  --bg-sunken: #dee3ec;
+  --bg-tint: #f1f4fb;
+
+  --glass-bg: hsla(220, 30%, 98%, 0.62);
+  --glass-border: hsla(225, 30%, 55%, 0.18);
+  --glass-blur: 18px;
+  --glass-sat: 140%;
+
+  --ink-1: #0e1525;
+  --ink-2: #394560;
+  --ink-3: #6b7793;
+  --ink-4: #a1abbf;
+  --ink-on-primary: #ffffff;
+
+  --line-1: rgba(14, 21, 37, 0.06);
+  --line-2: rgba(14, 21, 37, 0.1);
+  --line-strong: rgba(14, 21, 37, 0.18);
+
+  --primary-50: #eef2ff;
+  --primary-100: #dce3fe;
+  --primary-200: #b9c6fd;
+  --primary-300: #92a8fb;
+  --primary-400: #6e89f2;
+  --primary-500: #4f6ce8;
+  --primary-600: #3d58d4;
+  --primary-700: #2e44b0;
+  --primary-800: #233587;
+  --primary-900: #182763;
+
+  --ember-100: #ffe4d6;
+  --ember-300: #ff9456;
+  --ember-500: #f06a20;
+  --ember-700: #c05015;
+
+  --frost-100: #dbf2f0;
+  --frost-300: #68c8c2;
+  --frost-500: #1ea8a0;
+  --frost-700: #188078;
+
+  --success-100: #dcf3e8;
+  --success-500: #2ba672;
+  --success-700: #1f7e58;
+
+  --warning-100: #fbeac9;
+  --warning-500: #d89a3a;
+  --warning-700: #a57427;
+
+  --error-100: #fadbdb;
+  --error-500: #d45d5d;
+  --error-700: #a23f3f;
+
+  --info-100: #dce3fe;
+  --info-500: #4f6ce8;
+  --info-700: #2e44b0;
+
+  --neo-hi: rgba(255, 255, 255, 0.95);
+  --neo-lo: rgba(143, 158, 191, 0.55);
+  --neo-lo-soft: rgba(143, 158, 191, 0.4);
+
+  --shadow-flat: 0 1px 0 rgba(255, 255, 255, 0.6) inset,
+    0 1px 2px rgba(14, 21, 37, 0.04);
+  --shadow-raised: -4px -4px 12px var(--neo-hi), 4px 4px 14px var(--neo-lo-soft);
+  --shadow-lifted: -6px -6px 18px var(--neo-hi), 8px 8px 22px var(--neo-lo);
+  --shadow-pop: 0 10px 30px -8px rgba(20, 28, 51, 0.22),
+    0 2px 6px rgba(20, 28, 51, 0.06);
+  --shadow-inset: inset 3px 3px 6px var(--neo-lo-soft),
+    inset -3px -3px 6px var(--neo-hi);
+  --shadow-inset-deep: inset 4px 4px 8px var(--neo-lo),
+    inset -3px -3px 6px var(--neo-hi);
+  --shadow-focus: 0 0 0 3px rgba(79, 108, 232, 0.28);
+
+  --page-wash: radial-gradient(
+      120% 80% at 80% -10%,
+      rgba(79, 108, 232, 0.07),
+      transparent 60%
+    ),
+    radial-gradient(
+      90% 70% at 0% 100%,
+      rgba(240, 106, 32, 0.05),
+      transparent 55%
+    ),
+    var(--bg-base);
+}
+
+/* ============================================================
+   YORU (dark)
+   ============================================================ */
+[data-theme="yoru"] {
+  --bg-base: #0b1020;
+  --bg-surface: #131a2e;
+  --bg-elevated: #1b2340;
+  --bg-sunken: #080d1b;
+  --bg-tint: #182146;
+
+  --glass-bg: hsla(225, 35%, 14%, 0.62);
+  --glass-border: hsla(220, 40%, 70%, 0.1);
+  --glass-blur: 20px;
+  --glass-sat: 130%;
+
+  --ink-1: #e6eaf6;
+  --ink-2: #a8b2cc;
+  --ink-3: #6b7691;
+  --ink-4: #434d67;
+  --ink-on-primary: #0b1020;
+
+  --line-1: rgba(255, 255, 255, 0.06);
+  --line-2: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(255, 255, 255, 0.18);
+
+  --primary-50: #1a2245;
+  --primary-100: #1f2a55;
+  --primary-200: #2a3878;
+  --primary-300: #3d52ae;
+  --primary-400: #5c76de;
+  --primary-500: #7a95fa;
+  --primary-600: #93a9fb;
+  --primary-700: #b4c3fc;
+  --primary-800: #d6defd;
+  --primary-900: #ecf0fe;
+
+  --ember-100: #2a1408;
+  --ember-300: #804418;
+  --ember-500: #f07830;
+  --ember-700: #ff9456;
+
+  --frost-100: #0a2624;
+  --frost-300: #186060;
+  --frost-500: #38c8c0;
+  --frost-700: #78e0d8;
+
+  --success-100: #143025;
+  --success-500: #3fcb94;
+  --success-700: #7ce0b6;
+
+  --warning-100: #3a2e14;
+  --warning-500: #ecb85f;
+  --warning-700: #f4d193;
+
+  --error-100: #3a1a1a;
+  --error-500: #f08484;
+  --error-700: #f5b0b0;
+
+  --info-100: #1f2a55;
+  --info-500: #7a95fa;
+  --info-700: #b4c3fc;
+
+  --neo-hi: rgba(255, 255, 255, 0.06);
+  --neo-lo: rgba(0, 0, 0, 0.65);
+  --neo-lo-soft: rgba(0, 0, 0, 0.5);
+
+  --shadow-flat: 0 1px 0 rgba(255, 255, 255, 0.04) inset,
+    0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-raised: -3px -3px 10px var(--neo-hi), 5px 5px 16px var(--neo-lo-soft);
+  --shadow-lifted: -4px -4px 14px var(--neo-hi), 8px 8px 24px var(--neo-lo);
+  --shadow-pop: 0 14px 36px -10px rgba(0, 0, 0, 0.6),
+    0 2px 6px rgba(0, 0, 0, 0.4);
+  --shadow-inset: inset 3px 3px 7px var(--neo-lo-soft),
+    inset -2px -2px 5px var(--neo-hi);
+  --shadow-inset-deep: inset 4px 4px 9px var(--neo-lo),
+    inset -2px -2px 6px var(--neo-hi);
+  --shadow-focus: 0 0 0 3px rgba(122, 149, 250, 0.35);
+
+  --page-wash: radial-gradient(
+      120% 80% at 80% -10%,
+      rgba(122, 149, 250, 0.1),
+      transparent 60%
+    ),
+    radial-gradient(
+      90% 70% at 0% 100%,
+      rgba(240, 120, 48, 0.06),
+      transparent 55%
+    ),
+    var(--bg-base);
+}
+
+/* selection */
+::selection {
+  background: var(--primary-200);
+  color: var(--primary-900);
+}
+[data-theme="yoru"] ::selection {
+  background: var(--primary-300);
+  color: var(--primary-50);
+}

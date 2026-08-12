@@ -1,0 +1,48 @@
+# Deny by default. The image is built from application source plus one verified
+# frontend bundle; deployment state, credentials and review artifacts never
+# enter the Docker context.
+**
+
+!pyproject.toml
+!uv.lock
+!README.md
+
+!config/
+!config/**
+
+!src/
+!src/**
+
+!scripts/
+!scripts/frontend-bundle-manifest.py
+
+# Defense in depth inside the admitted trees. Later rules win over the
+# allow-list above.
+**/.env*
+**/backups/
+**/data/
+**/logs/
+**/uploads/
+**/__pycache__/
+**/*.py[cod]
+**/*.sqlite
+**/*.sqlite*
+**/*.sqlite3*
+**/*.sqlite-wal
+**/*.sqlite-shm
+**/*.db
+**/*.db3*
+**/*.db-journal
+**/*.db-wal
+**/*.db-shm
+**/*.zip
+**/*.7z
+**/*.rar
+**/*.tar
+**/*.tar.gz
+**/*.tgz
+**/*.bak
+**/*.log
+**/*.pid
+**/*.tmp
+**/.deployed-commit*

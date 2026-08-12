@@ -1,0 +1,107 @@
+# Memory limits sized for a 2 GiB VM with no active swap:
+# app 512M + scheduler 256M + cloudflared 128M.
+# Cap container logs globally via /etc/docker/daemon.json (10m x 3).
+
+services:
+  app:
+    build:
+      context: .
+      args:
+        STUDIO_BUILD_COMMIT: ${STUDIO_BUILD_COMMIT:-unknown}
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    environment:
+      STUDIO_CONFIG: /app/config/config.example.toml
+      STUDIO_MODE: remote
+      STUDIO_DATA_DIR: /var/lib/studio/data
+      STUDIO_UPLOADS_DIR: /var/lib/studio/uploads
+      STUDIO_LOGS_DIR: /var/lib/studio/logs
+      STUDIO_BACKUPS_DIR: /var/lib/studio/backups
+      STUDIO_BACKUP_STATE_DIR: /var/lib/studio-backup
+      STUDIO_BIND_HOST: 0.0.0.0
+      STUDIO_BIND_PORT: 8000
+    ports:
+      - "127.0.0.1:${STUDIO_HOST_PORT:-18800}:8000"
+    volumes:
+      - studio_data:/var/lib/studio/data
+      - studio_uploads:/var/lib/studio/uploads
+      - studio_logs:/var/lib/studio/logs
+      - studio_backups:/var/lib/studio/backups
+      # Host backup-status files (capacity.json from the restic capacity
+      # timer), read-only: the app reports on them, it never writes them.
+      - /var/lib/studio-backup:/var/lib/studio-backup:ro
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    networks:
+      - studio_net
+
+  scheduler:
+    build:
+      context: .
+      args:
+        STUDIO_BUILD_COMMIT: ${STUDIO_BUILD_COMMIT:-unknown}
+    restart: unless-stopped
+    healthcheck:
+      disable: true
+    env_file:
+      - .env.production
+    environment:
+      STUDIO_CONFIG: /app/config/config.example.toml
+      STUDIO_MODE: remote
+      STUDIO_DATA_DIR: /var/lib/studio/data
+      STUDIO_UPLOADS_DIR: /var/lib/studio/uploads
+      STUDIO_LOGS_DIR: /var/lib/studio/logs
+      STUDIO_BACKUPS_DIR: /var/lib/studio/backups
+    command:
+      - /bin/sh
+      - -c
+      - set -e; while true; do studio schedule-tick; sleep 60; done
+    volumes:
+      - studio_data:/var/lib/studio/data
+      - studio_uploads:/var/lib/studio/uploads
+      - studio_logs:/var/lib/studio/logs
+      - studio_backups:/var/lib/studio/backups
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      - studio_net
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --token ${TUNNEL_TOKEN}
+    env_file:
+      - .env.production
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      studio_net:
+        # Static address so the app can trust CF-Connecting-IP from exactly
+        # this proxy (STUDIO_TRUSTED_PROXY_IPS in .env.production).
+        ipv4_address: 172.28.0.10
+
+networks:
+  studio_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+
+volumes:
+  studio_data:
+  studio_uploads:
+  studio_logs:
+  studio_backups:

@@ -1,0 +1,12 @@
+[Unit]
+Description=Yoru Studio: weekly restic retention and prune
+
+[Timer]
+# Weekly, and an hour after a daily backup would have finished so the 48h
+# freshness guard sees today's snapshot rather than yesterday's.
+OnCalendar=Mon *-*-* 19:10:00 UTC
+RandomizedDelaySec=600
+Persistent=true
+
+[Install]
+WantedBy=timers.target

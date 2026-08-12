@@ -1,0 +1,3844 @@
+/* Yoru Studio skeleton. Component vocabulary: cards are defined by
+   shadow (never stroke), inputs are sunken/inset, presses go inset,
+   focus is a soft halo. */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--page-wash);
+  color: var(--ink-1);
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Theme flip: only during an explicit user toggle (theme.ts adds this
+   class for ~320ms). We only cross-fade the color surfaces so the shadow
+   recipes swap crisply — README: calm, no bounces. */
+html.theme-transitioning,
+html.theme-transitioning body {
+  transition: background var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out);
+}
+
+.page-center {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6) var(--space-4);
+  position: relative;
+}
+
+/* Fixed to the top-right of the viewport — used for the theme toggle on
+   the login page so the login card itself stays untouched. */
+.page-corner {
+  position: fixed;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: 5;
+}
+
+/* Card: shadow-raised on bg-surface, no stroke. */
+.card {
+  width: 100%;
+  max-width: 380px;
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-raised);
+  border-radius: var(--radius-lg);
+  padding: var(--space-8) var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Brand block: the lamp (ember) tangent to the night (primary). */
+.brand-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+}
+
+.brand-mark {
+  position: relative;
+  width: 26px;
+  height: 26px;
+}
+
+.brand-mark::before {
+  /* the night — larger cool circle */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    var(--primary-400),
+    var(--primary-600) 70%
+  );
+  box-shadow: var(--shadow-raised);
+}
+
+.brand-mark::after {
+  /* the lamp — small warm circle, tangent lower-right */
+  content: "";
+  position: absolute;
+  right: -3px;
+  bottom: -2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--ember-300), var(--ember-500) 75%);
+}
+
+.brand {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-tight);
+  color: var(--ink-1);
+}
+
+.brand-sub {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+  letter-spacing: var(--tracking-wide);
+}
+
+.muted {
+  color: var(--ink-3);
+  margin: 0;
+}
+
+.small {
+  font-size: var(--text-sm);
+}
+
+.error {
+  color: var(--error-500);
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.ok {
+  color: var(--success-500);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-md);
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.ok-dot {
+  background: var(--success-500);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.field-label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--ink-2);
+}
+
+/* Input: sunken surface with inset shadow; focus adds the halo,
+   never a browser outline. */
+.input {
+  font: inherit;
+  color: var(--ink-1);
+  background: var(--bg-sunken);
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 12px var(--space-3);
+  min-height: var(--hit-min);
+  box-shadow: var(--shadow-inset);
+  outline: none;
+  transition: box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.input:focus-visible {
+  box-shadow: var(--shadow-inset), var(--shadow-focus);
+}
+
+/* Primary button: raised, presses go inset + slight scale. Inline-flex so
+   an optional 16px Lucide glyph sits beside the label (flex parents still
+   stretch it full-width, e.g. the login card). */
+.btn {
+  font: inherit;
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  color: var(--ink-on-primary);
+  background: var(--primary-500);
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 12px var(--space-4);
+  min-height: var(--hit-min);
+  cursor: pointer;
+  box-shadow: var(--shadow-raised);
+  outline: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: box-shadow var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) var(--ease-out);
+}
+
+.btn svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.75;
+  flex: none;
+}
+
+.btn:hover:not(:disabled) {
+  box-shadow: var(--shadow-lifted);
+}
+
+.btn:active:not(:disabled) {
+  box-shadow: var(--shadow-inset);
+  transform: scale(0.985);
+}
+
+.btn:focus-visible {
+  box-shadow: var(--shadow-raised), var(--shadow-focus);
+}
+
+.btn:disabled {
+  cursor: default;
+  color: var(--ink-4);
+  background: var(--bg-surface);
+  box-shadow: none;
+}
+
+/* Ghost button: no stroke (strokes are reserved), fills to tint on hover. */
+.btn.ghost {
+  color: var(--ink-2);
+  background: transparent;
+  box-shadow: none;
+  font-weight: var(--weight-regular);
+}
+
+.btn.ghost:hover:not(:disabled) {
+  background: var(--bg-tint);
+  box-shadow: none;
+}
+
+.btn.ghost:active:not(:disabled) {
+  box-shadow: var(--shadow-inset);
+  transform: scale(0.985);
+}
+
+.btn.ghost:disabled {
+  background: transparent;
+}
+
+/* Key-value rows: hairlines, mono for ids and numbers. */
+.kv {
+  margin: 0;
+  border-top: 1px solid var(--line-1);
+  border-bottom: 1px solid var(--line-1);
+  padding: var(--space-3) 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.kv > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.kv dt {
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
+.kv dd {
+  margin: 0;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-feature-settings: "ss01", "zero";
+  color: var(--ink-2);
+}
+
+/* ============================================================
+   App shell — top app bar, main scroll area, floating tab bar.
+   Mobile-first at 390px; centers within 480px on wider screens
+   so the mobile companion-console vibe holds on desktop too.
+   ============================================================ */
+.shell {
+  min-height: 100vh;
+  max-width: 480px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* App bar: compact 44px. Opaque rather than glass, the same call .fm-strip
+   makes — every page scrolls a full column under this bar, and --glass-bg is
+   only 62% opaque, so high-contrast content printed through and collided with
+   the wordmark. --bg-elevated is one elevation step above the card token, so a
+   card crossing the bar still reads as a separate plane, and it is what
+   .fm-strip uses when it sticks directly beneath this bar in field mode.
+   backdrop-filter is gone with it: behind an opaque fill it only costs a
+   compositing layer, and the stacking context z-index leans on comes from
+   position sticky/fixed, not from the filter. Hairline bottom stays — without
+   it an opaque bar and the page background merge. */
+.appbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: 44px;
+  padding: 0 var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.appbar-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.appbar-brand .brand-mark {
+  width: 20px;
+  height: 20px;
+}
+
+.appbar-brand .brand-mark::after {
+  right: -2px;
+  bottom: -1px;
+  width: 8px;
+  height: 8px;
+}
+
+.appbar-title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  color: var(--ink-1);
+}
+
+.appbar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* Icon-only button: matches the console UI kit — 36×36 surface, 18px
+   Lucide glyph, ghost by default, fills to bg-tint on hover, goes inset
+   on press. Focus is the standard 3px primary halo. */
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  background: transparent;
+  border: none;
+  color: var(--ink-2);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: background var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.icon-btn svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.75;
+}
+
+.icon-btn:hover:not(:disabled) {
+  background: var(--bg-tint);
+  color: var(--ink-1);
+}
+
+.icon-btn:active:not(:disabled) {
+  box-shadow: var(--shadow-inset);
+  transform: scale(0.985);
+}
+
+.icon-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.btn.link {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  color: var(--ink-2);
+  background: transparent;
+  box-shadow: none;
+  min-height: 0;
+  padding: 6px var(--space-2);
+  border-radius: var(--radius-sm);
+}
+
+.btn.link:hover:not(:disabled) {
+  background: var(--bg-tint);
+  box-shadow: none;
+}
+
+.btn.link:active:not(:disabled) {
+  box-shadow: var(--shadow-inset);
+  transform: scale(0.985);
+}
+
+/* Main scroll area: leave room at the bottom for the floating tab
+   bar (16px gap + 60px bar + 16px breathing) = 92px. */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-4) 96px;
+}
+
+/* Floating glass tab bar per README:
+   - 16px from all edges
+   - radius-xl 22px
+   - backdrop blur + tinted hairline
+   - centered with the shell (fixed but width-clamped) */
+.tabbar {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100vw - 32px);
+  max-width: calc(480px - 32px);
+  z-index: 20;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-pop);
+}
+
+.tab {
+  flex: 1;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 0;
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  color: var(--ink-3);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.tab svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.75;
+}
+
+.tab.active {
+  color: var(--primary-500);
+}
+
+.tab:active {
+  transform: scale(0.985);
+}
+
+.tab:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+/* Reusable calm empty page: single line of --ink-3 microcopy,
+   centered within the main scroll area. README: empty states are
+   a single calm line, no exclamations, no emoji. */
+.empty-page {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-8) var(--space-4);
+  text-align: center;
+  color: var(--ink-3);
+  font-size: var(--text-md);
+  line-height: var(--leading-snug);
+}
+
+/* ============================================================
+   Desktop left navigation rail (>=980px). Hidden on mobile —
+   the floating bottom tab bar owns navigation there. Rail is
+   a raised surface (README: glass only where content shows
+   through; a fixed panel gets bg-surface + shadow-raised).
+   ============================================================ */
+.sidenav {
+  display: none;
+}
+
+.sidenav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: 10px var(--space-3);
+  font: inherit;
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  color: var(--ink-2);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  text-align: left;
+  transition: background var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.sidenav-item svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.75;
+  flex: none;
+}
+
+.sidenav-item:hover:not(.active) {
+  background: var(--bg-tint);
+  color: var(--ink-1);
+}
+
+.sidenav-item:active {
+  transform: scale(0.985);
+}
+
+/* Selected state — README explicit rule: subtle inset + 1.5px primary
+   stroke + primary indicator. Never a fully tinted background. */
+.sidenav-item.active {
+  color: var(--ink-1);
+  box-shadow: var(--shadow-inset-deep), 0 0 0 1.5px var(--primary-500);
+}
+
+.sidenav-item:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.sidenav-item.active:focus-visible {
+  box-shadow: var(--shadow-inset-deep), 0 0 0 1.5px var(--primary-500),
+    var(--shadow-focus);
+}
+
+/* ============================================================
+   Overview page: inbox composer + list + placeholder blocks.
+   Sections are shadow-raised cards; heads carry an eyebrow label.
+   ============================================================ */
+.block {
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-raised);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  /* Block-level heading — one step darker than the group titles below it so
+     the two caps rows don't read as the same layer. */
+  color: var(--ink-2);
+}
+
+.block-count {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+}
+
+.composer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.composer .input {
+  min-height: 40px;
+  padding: 10px var(--space-3);
+}
+
+.composer-extras {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.composer-extras .input {
+  min-height: 36px;
+  padding: 8px var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.composer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* Small ghost — for compact secondary actions like the more toggle
+   and per-row discard. Below the 44px hit target intentionally: these
+   sit inside a larger row that owns the touch surface. */
+.btn.sm {
+  font-size: var(--text-sm);
+  min-height: 32px;
+  padding: 6px var(--space-2);
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.btn.sm.ghost {
+  color: var(--ink-3);
+}
+
+.btn.sm svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.75;
+}
+
+.composer-error {
+  margin: 0;
+  color: var(--error-500);
+  font-size: var(--text-sm);
+}
+
+/* Load-error banner — the message reads exactly like .composer-error, plus
+   an inline 重试 the caller wires to its own reload(). Wraps on narrow
+   surfaces so the button drops under the message instead of eating it. */
+.load-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-1) 0;
+}
+
+.load-error-msg {
+  color: var(--error-500);
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  flex: 1 1 auto;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.load-error-retry {
+  flex: none;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  /* Reset UA ul defaults so rows line up with the eyebrow / block edge.
+     Without this, <ul.list> inherits padding-inline-start: 40px and vertical
+     margin, pushing every row 40px to the right of the section heading. */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--line-1);
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.list-row:first-child {
+  border-top: none;
+  padding-top: var(--space-2);
+}
+
+.list-row.leaving {
+  opacity: 0;
+}
+
+.list-row-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.list-row-title {
+  color: var(--ink-1);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-snug);
+  word-break: break-word;
+}
+
+.list-row-sub {
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  word-break: break-word;
+}
+
+.list-row-meta {
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+  font-family: var(--font-ui);
+}
+
+.list-row-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.block-empty {
+  margin: 0;
+  padding: var(--space-3) 0;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+}
+
+.block-loading {
+  margin: 0;
+  padding: var(--space-3) 0;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
+.block-footer {
+  display: flex;
+  justify-content: flex-start;
+  padding-top: var(--space-1);
+}
+
+.block-footer .btn.link {
+  padding-left: 0;
+}
+
+.recycle-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding-left: 0;
+}
+
+/* Overview blocks stack vertically on mobile; the desktop @media below
+   flips this to a 2fr / 1fr grid (inbox left, up-next right). */
+.overview-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* ============================================================
+   Desktop layout — activates at 980px per the console design
+   system README ("desktop layout activates at 980px"). Keeps
+   the mobile layer untouched; only overrides shell geometry,
+   swaps the bottom tab bar for the left rail, and turns the
+   overview into a two-column split.
+
+   Layout decisions:
+   - App bar: fixed to top of viewport (full width). Sticky won't
+     work here because .shell is a max-width 1240px centered grid
+     — sticky can't extend past the container's edges.
+   - Two-column area: 220px rail + main content, together 1200px
+     max, centered inside the shell's padded 1240px box.
+   ============================================================ */
+@media (min-width: 980px) {
+  .appbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 56px;
+    padding: 0 var(--space-6);
+    z-index: 20;
+  }
+
+  .shell {
+    max-width: 1240px;
+    margin: 0 auto;
+    /* Top padding clears the fixed app bar. */
+    padding: 56px var(--space-5) 0;
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    column-gap: var(--space-4);
+  }
+
+  /* Left navigation rail: raised surface (not glass — no content
+     passes under it, so a bg-surface + shadow-raised panel is more
+     honest per README). Sits directly under the app bar and sticks
+     to the viewport while the main column scrolls. */
+  .sidenav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    grid-column: 1;
+    align-self: start;
+    position: sticky;
+    top: calc(56px + var(--space-4));
+    max-height: calc(100vh - 56px - var(--space-4) * 2);
+    overflow-y: auto;
+    padding: var(--space-3);
+    margin-top: var(--space-4);
+    background: var(--bg-surface);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-raised);
+  }
+
+  /* Main content column: no bottom clearance for the tab bar (hidden
+     on desktop). The overview grid inside handles the 2fr / 1fr split. */
+  .main {
+    grid-column: 2;
+    padding: var(--space-4) 0 var(--space-6);
+  }
+
+  /* The floating bottom nav is mobile-only. */
+  .tabbar {
+    display: none;
+  }
+
+  /* Overview: inbox takes the wider column, up-next sits alongside. */
+  .overview-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+    gap: var(--space-4);
+    align-items: start;
+  }
+}
+
+/* ============================================================
+   Projects unit — list page, mother/sub detail, dialogs.
+   Same vocabulary: cards by shadow, inputs sunken, selection is
+   1.5px primary stroke + subtle inset (never a tinted fill).
+   ============================================================ */
+
+/* Native form controls (select dropdowns, the date picker, checkboxes)
+   follow the active theme instead of the OS. */
+:root {
+  color-scheme: light;
+}
+
+[data-theme="yoru"] {
+  color-scheme: dark;
+}
+
+/* ---------- page head (projects list) ---------- */
+.page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.page-head-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* PRD 4.5: the concurrency line is quiet information, never a warning. */
+.page-sub {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+}
+
+.page-head-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* ---------- filter chips ---------- */
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.filter-chip {
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--ink-2);
+  background: var(--bg-surface);
+  border: none;
+  border-radius: var(--radius-pill);
+  min-height: 34px;
+  padding: 6px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: var(--shadow-raised);
+  transition: box-shadow var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.filter-chip:hover {
+  background: var(--bg-tint);
+}
+
+.filter-chip:active {
+  box-shadow: var(--shadow-inset);
+  transform: scale(0.985);
+}
+
+.filter-chip:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-raised), var(--shadow-focus);
+}
+
+/* Selected chip — README rule: inset + 1.5px primary stroke, no tint. */
+.filter-chip.on {
+  color: var(--ink-1);
+  box-shadow: var(--shadow-inset-deep), 0 0 0 1.5px var(--primary-500);
+}
+
+.filter-chip-count {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+}
+
+.filter-chip.on .filter-chip-count {
+  color: var(--primary-500);
+}
+
+/* ---------- mother project cards ---------- */
+.project-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.project-card {
+  font: inherit;
+  text-align: left;
+  width: 100%;
+  color: var(--ink-1);
+  background: var(--bg-surface);
+  border: none;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-raised);
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+  transition: box-shadow var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.project-card:hover {
+  box-shadow: var(--shadow-lifted);
+}
+
+.project-card:active {
+  box-shadow: var(--shadow-inset);
+  transform: scale(0.985);
+}
+
+.project-card:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-raised), var(--shadow-focus);
+}
+
+.project-card-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.project-card-name {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+  word-break: break-word;
+}
+
+.project-card-time {
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+  flex: none;
+}
+
+.project-card-sub {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+}
+
+.project-card-next {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sep {
+  color: var(--ink-4);
+}
+
+/* ---------- modal: bottom sheet (mobile) / centered pop (desktop) ---------- */
+.modal-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(14, 21, 37, 0.42);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: scrim-in var(--dur-base) var(--ease-out);
+}
+
+[data-theme="yoru"] .modal-scrim {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.modal {
+  width: 100%;
+  max-height: 86vh;
+  overflow-y: auto;
+  background: var(--bg-elevated);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  padding: var(--space-3) var(--space-4) var(--space-6);
+  box-shadow: var(--shadow-pop);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  animation: sheet-in var(--dur-slow) var(--ease-out);
+}
+
+.modal-handle {
+  width: 36px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--ink-4);
+  opacity: 0.4;
+  margin: 0 auto var(--space-1);
+  flex: none;
+}
+
+.modal-title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  color: var(--ink-1);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.dialog-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.dialog-text {
+  margin: 0;
+  color: var(--ink-2);
+  line-height: var(--leading-normal);
+}
+
+.dialog-note {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--success-700);
+}
+
+.more-toggle {
+  align-self: flex-start;
+}
+
+@keyframes scrim-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes modal-in {
+  from {
+    transform: translateY(8px) scale(0.97);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+/* ---------- selectable option rows (radio-style decisions) ---------- */
+.option-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.option-row {
+  font: inherit;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--hit-min);
+  padding: 10px var(--space-3);
+  color: var(--ink-1);
+  background: var(--bg-surface);
+  border: none;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-raised);
+  cursor: pointer;
+  transition: box-shadow var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.option-row:hover:not(:disabled) {
+  box-shadow: var(--shadow-lifted);
+}
+
+.option-row:active:not(:disabled) {
+  box-shadow: var(--shadow-inset);
+  transform: scale(0.985);
+}
+
+.option-row:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-raised), var(--shadow-focus);
+}
+
+.option-row.selected {
+  box-shadow: var(--shadow-inset-deep), 0 0 0 1.5px var(--primary-500);
+}
+
+.option-row.selected:focus-visible {
+  box-shadow: var(--shadow-inset-deep), 0 0 0 1.5px var(--primary-500),
+    var(--shadow-focus);
+}
+
+.option-row:disabled {
+  cursor: default;
+  color: var(--ink-4);
+  box-shadow: none;
+}
+
+/* Small primary indicator: a sunken socket that fills when selected. */
+.option-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--bg-sunken);
+  box-shadow: var(--shadow-inset);
+  flex: none;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.option-dot.show {
+  background: var(--primary-500);
+  box-shadow: none;
+}
+
+.option-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.option-hint {
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+  flex: none;
+}
+
+/* ---------- form control variants ---------- */
+.input.textarea {
+  min-height: 64px;
+  resize: vertical;
+  line-height: var(--leading-normal);
+  padding: 10px var(--space-3);
+}
+
+/* Native <select>: strip the OS chevron and paint our own inset from
+   the right edge. Native chevron on Chromium sits flush to the border,
+   which reads as "overflowing" against the sunken well. */
+select.input {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-right: calc(var(--space-3) + 20px);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7793' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right var(--space-3) center;
+}
+
+[data-theme="yoru"] select.input {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7691' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+}
+
+/* Inline native checkbox row (连续录入). */
+.check-inline {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 28px;
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.check-inline input {
+  accent-color: var(--primary-500);
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
+/* ---------- detail pages (mother + sub) ---------- */
+.back-link {
+  align-self: flex-start;
+  padding-left: var(--space-1);
+}
+
+.crumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+}
+
+.crumb .back-link {
+  align-self: center;
+}
+
+.crumb-sep {
+  color: var(--ink-4);
+}
+
+.crumb-current {
+  color: var(--ink-2);
+  word-break: break-word;
+}
+
+.detail-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.detail-title {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-tight);
+  color: var(--ink-1);
+  word-break: break-word;
+}
+
+.detail-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+}
+
+.detail-extra {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+  line-height: var(--leading-snug);
+}
+
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+/* Secondary actions in an action row (detail-actions in dialogs and detail
+   pages, composer-actions in the inbox composer, row-btns under each inbox
+   item): hairline outline — transparent bg, one thin line, no shadow. Filled
+   or sunken variants read as too many tiles stacking; this is a console, the
+   secondary should be a whisper, not a card. Uses inset box-shadow instead
+   of border so it doesn't affect layout. Hover fills the well; active
+   actually depresses. Applies across every action row. */
+.detail-actions .btn.ghost,
+.composer-actions .btn.ghost,
+.row-btns .btn.ghost,
+.page-head-actions .btn.ghost,
+.detail-footer .btn.ghost {
+  color: var(--ink-2);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  font-weight: var(--weight-medium);
+}
+
+.detail-actions .btn.ghost:hover:not(:disabled),
+.composer-actions .btn.ghost:hover:not(:disabled),
+.row-btns .btn.ghost:hover:not(:disabled),
+.page-head-actions .btn.ghost:hover:not(:disabled),
+.detail-footer .btn.ghost:hover:not(:disabled) {
+  color: var(--ink-1);
+  background: var(--bg-tint);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.detail-actions .btn.ghost:active:not(:disabled),
+.composer-actions .btn.ghost:active:not(:disabled),
+.row-btns .btn.ghost:active:not(:disabled),
+.page-head-actions .btn.ghost:active:not(:disabled),
+.detail-footer .btn.ghost:active:not(:disabled) {
+  box-shadow: var(--shadow-inset), inset 0 0 0 1px var(--line-strong);
+  transform: scale(0.985);
+}
+
+.detail-actions .btn.ghost:focus-visible,
+.composer-actions .btn.ghost:focus-visible,
+.row-btns .btn.ghost:focus-visible,
+.page-head-actions .btn.ghost:focus-visible,
+.detail-footer .btn.ghost:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--line-strong), var(--shadow-focus);
+}
+
+.detail-actions .btn.ghost:disabled,
+.composer-actions .btn.ghost:disabled,
+.row-btns .btn.ghost:disabled,
+.page-head-actions .btn.ghost:disabled,
+.detail-footer .btn.ghost:disabled {
+  color: var(--ink-4);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line-1);
+}
+
+/* "回收站(N)" and "返回收件箱" sit in a block-footer as .btn.link — same
+   hairline outline so they read as buttons, not text links. */
+.block-footer .btn.link {
+  color: var(--ink-2);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  font-weight: var(--weight-medium);
+  padding: 6px var(--space-3);
+}
+
+.block-footer .btn.link:hover:not(:disabled) {
+  color: var(--ink-1);
+  background: var(--bg-tint);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.block-footer .btn.link:active:not(:disabled) {
+  box-shadow: var(--shadow-inset), inset 0 0 0 1px var(--line-strong);
+  transform: scale(0.985);
+}
+
+.block-footer .btn.link:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--line-strong), var(--shadow-focus);
+}
+
+/* Calm inline notice (409 refresh, active-subs soft warning, linkage). */
+.detail-notice {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+
+.detail-notice::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--info-500);
+  flex: none;
+}
+
+.detail-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: 0 var(--space-1);
+}
+
+/* next_step gets a sunken spotlight panel — the one thing to see. */
+.next-step {
+  background: var(--bg-sunken);
+  box-shadow: var(--shadow-inset);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.next-step .info-value {
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+}
+
+.info-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.info-group-title {
+  margin: 0;
+  font-size: var(--text-xs);
+  /* Sub-section caps head: same visual grammar as .eyebrow but one weight
+     lighter, so eyebrow → info-group-title → subhead reads as three layers
+     instead of two identical caps rows on top of each other. */
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.info-list {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+.info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.info-label {
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+}
+
+.info-value {
+  margin: 0;
+  color: var(--ink-1);
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: var(--leading-snug);
+}
+
+/* ---------- links inside an info value ---------- */
+
+/* 来源信息 arrives from Radar as a block of raw URLs, one per line. Primary
+   is the app's only "this text is clickable" colour — the same pair
+   .owner-link uses — so a link reads the same wherever it turns up. Never
+   shortened: she has to see the real domain before she taps it, so a long
+   URL breaks anywhere instead of ending in an ellipsis. */
+.source-link {
+  color: var(--primary-600);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  word-break: break-all;
+}
+
+[data-theme="yoru"] .source-link {
+  color: var(--primary-500);
+}
+
+.source-link:hover {
+  color: var(--primary-700);
+}
+
+.source-link:focus-visible {
+  outline: none;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-focus);
+}
+
+/* One URL per row. Ten of them reflowed into a paragraph is exactly what
+   filled the page; a column gives each one its own line and tap target. */
+.source-links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+/* The fold control gets its own row under 链接：, flush with the text above
+   it, and wears the link colour — a grey control here would repeat the
+   original complaint that the links did not look clickable. */
+.btn.link.source-links-toggle {
+  display: flex;
+  width: fit-content;
+  margin-top: var(--space-1);
+  padding-left: 0;
+  min-height: 32px;
+  white-space: nowrap;
+  color: var(--primary-600);
+}
+
+[data-theme="yoru"] .btn.link.source-links-toggle {
+  color: var(--primary-500);
+}
+
+.btn.link.source-links-toggle:hover:not(:disabled) {
+  color: var(--primary-700);
+}
+
+/* ---------- sub-project rows on the mother page ---------- */
+.sub-open {
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px var(--space-2);
+  margin: -6px calc(-1 * var(--space-2));
+  border-radius: var(--radius-sm);
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.sub-open:hover {
+  background: var(--bg-tint);
+}
+
+.sub-open:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.sub-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+}
+
+/* When a badge leads sub-meta (fuzzy row, event row with 逾期 / D-N), its
+   own 8px padding-left pushes the actual text right of everything else in
+   the block — eyebrow above, list-row-sub below. Pull the badge back by
+   that padding so the first character lines up with the rest. Badge frame
+   ends up flush with the sub-open visual edge, reading like a tag prefix. */
+.sub-meta > .badge:first-child {
+  margin-left: -8px;
+}
+
+/* Publish-intent badge: semantic pair — tinted bg + deeper text. Never
+   flex-shrinks or char-wraps: in a tight flex row (e.g. nearest-hard
+   banner) a Chinese badge would otherwise stack characters vertically. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  white-space: nowrap;
+  font-size: var(--text-xs);
+  line-height: 1;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-sunken);
+  color: var(--ink-3);
+}
+
+.badge.planned {
+  background: var(--success-100);
+  color: var(--success-700);
+}
+
+/* ---------- checklist ---------- */
+.check-add {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.check-add .input {
+  flex: 1;
+  min-height: 40px;
+  padding: 10px var(--space-3);
+}
+
+.check-add .btn {
+  flex: none;
+  min-height: 40px;
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--line-1);
+}
+
+.check-row:first-child {
+  border-top: none;
+}
+
+.check-btn {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+
+.check-btn:hover:not(:disabled) {
+  background: var(--bg-tint);
+}
+
+.check-btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.check-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+/* The box itself is a sunken control; done flips it to primary. */
+.check-box {
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-sunken);
+  box-shadow: var(--shadow-inset);
+  display: grid;
+  place-items: center;
+  color: transparent;
+  transition: background var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.check-box svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.5;
+}
+
+.check-btn.done .check-box {
+  background: var(--primary-500);
+  color: var(--ink-on-primary);
+  box-shadow: none;
+}
+
+.check-title {
+  flex: 1;
+  min-width: 0;
+  word-break: break-word;
+  line-height: var(--leading-snug);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+/* Done tasks: struck through and quieted, still readable. */
+.check-title.done {
+  color: var(--ink-4);
+  text-decoration: line-through;
+}
+
+.check-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+
+.icon-btn.compact {
+  width: 32px;
+  height: 32px;
+}
+
+.icon-btn.compact svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---------- sub detail: paired enum selects ---------- */
+.select-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+/* ---------- inbox row action group (转项目 / 快速通道 / 丢弃) ---------- */
+.row-btns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  margin-top: 2px;
+}
+
+/* Overview page footer — the 回收站(N) CTA lives here (was a per-block
+   footer, but semantically it's the whole page's escape hatch, not the
+   inbox's). Hidden when the recycle bin is empty. */
+.overview-footer {
+  display: flex;
+  justify-content: flex-start;
+  padding-top: var(--space-4);
+}
+
+/* ---------- destructive confirm ---------- */
+.btn.danger {
+  background: var(--error-700);
+  color: var(--ink-on-primary);
+}
+
+/* ---------- desktop refinements ---------- */
+@media (min-width: 980px) {
+  .modal-scrim {
+    align-items: center;
+    padding: var(--space-6);
+  }
+
+  .modal {
+    max-width: 480px;
+    max-height: 84vh;
+    border-radius: var(--radius-xl);
+    padding: var(--space-5) var(--space-6) var(--space-6);
+    animation: modal-in var(--dur-base) var(--ease-out);
+  }
+
+  .modal-handle {
+    display: none;
+  }
+
+  .info-list {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ============================================================
+   Schedule unit — calendar page, event dialogs, upcoming list,
+   overview up-next. Same vocabulary as everything above; the
+   FullCalendar override block sits at the end, clearly fenced.
+   ============================================================ */
+
+/* ---------- filters row ---------- */
+.schedule-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.schedule-mother-select {
+  min-height: 34px;
+  padding: 4px calc(var(--space-3) + 20px) 4px var(--space-3);
+  font-size: var(--text-sm);
+  max-width: 220px;
+  border-radius: var(--radius-pill);
+}
+
+/* ---------- page grid: calendar main + upcoming rail ---------- */
+.schedule-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.schedule-maincol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.schedule-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.schedule-title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  color: var(--ink-1);
+}
+
+.schedule-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* ---------- fuzzy strip (本月模糊事项) ---------- */
+.fuzzy-strip {
+  padding: var(--space-3) var(--space-4);
+  gap: var(--space-2);
+}
+
+.fuzzy-row {
+  padding: var(--space-2) 0;
+}
+
+/* ---------- badges: countdown / overdue / hard / fuzzy ---------- */
+.badge.d-badge {
+  font-family: var(--font-mono);
+  background: var(--bg-sunken);
+  color: var(--ink-2);
+  box-shadow: var(--shadow-inset);
+}
+
+.badge.overdue-badge {
+  background: var(--error-100);
+  color: var(--error-700);
+}
+
+.badge.hard {
+  background: var(--ember-100);
+  color: var(--ember-700);
+}
+
+.badge.fuzzy-badge {
+  font-family: var(--font-ui);
+  background: var(--bg-sunken);
+  color: var(--ink-3);
+}
+
+/* ---------- upcoming list (schedule page right rail) ---------- */
+.upcoming-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.overdue-title {
+  color: var(--error-700);
+}
+
+.upcoming-row {
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.upcoming-row .sub-open {
+  padding: 6px var(--space-2);
+}
+
+/* Same reasoning as .upnext-row: the row's own padding gives the badge a
+   left edge to sit against, so cancel the base pull-out. */
+.upcoming-row .sub-meta > .badge:first-child {
+  margin-left: 0;
+}
+
+.overdue-check {
+  flex: none;
+  min-height: 0;
+  padding: var(--space-2);
+  margin: calc(-1 * var(--space-2)) 0 calc(-1 * var(--space-2)) calc(-1 * var(--space-2));
+}
+
+.list-row-title.settled {
+  color: var(--ink-3);
+}
+
+/* Batch action bar: appears under the overdue group once rows are
+   selected. Sunken panel — it is an input state, not a card. */
+.batch-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  background: var(--bg-sunken);
+  box-shadow: var(--shadow-inset);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+}
+
+.batch-count {
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+
+.batch-actions {
+  display: flex;
+  gap: var(--space-1);
+}
+
+/* ---------- event form ---------- */
+.option-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.field-hint {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+  line-height: var(--leading-snug);
+}
+
+.field-static {
+  margin: 0;
+  color: var(--ink-1);
+  padding: 6px 0;
+}
+
+.preset-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.check-inline.muted-check {
+  color: var(--ink-4);
+}
+
+.custom-reminder-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.custom-reminder-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+}
+
+.deadline-fold {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+}
+
+/* ---------- event detail dialog ---------- */
+.event-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.event-detail .detail-title {
+  font-size: var(--text-lg);
+}
+
+/* Info block sinks into a sunken well on top of the dialog's elevated
+   surface — 时间 / 归属 read as one grouped panel of key facts instead
+   of loose lines against the bg. Only in the event detail; every other
+   .info-list keeps its flat layout. */
+.event-detail .info-list {
+  background: var(--bg-sunken);
+  box-shadow: var(--shadow-inset);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+}
+
+
+.owner-link {
+  padding: 2px var(--space-1);
+  margin: -2px calc(-1 * var(--space-1));
+  color: var(--primary-600);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+[data-theme="yoru"] .owner-link {
+  color: var(--primary-500);
+}
+
+.chain-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chain-links .btn.link {
+  padding-left: 0;
+  color: var(--primary-600);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+[data-theme="yoru"] .chain-links .btn.link {
+  color: var(--primary-500);
+}
+
+.reminder-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  border-top: 1px solid var(--line-1);
+  padding-top: var(--space-3);
+}
+
+.reminder-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--line-1);
+}
+
+.reminder-row:first-child {
+  border-top: none;
+}
+
+.reminder-toggle {
+  min-height: 0;
+  flex: 1;
+  min-width: 0;
+}
+
+.reminder-add {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.subview {
+  border-top: 1px solid var(--line-1);
+  padding-top: var(--space-3);
+}
+
+/* ---------- nearest hard-deadline banner (mother detail) ---------- */
+.nearest-hard {
+  font: inherit;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  min-height: var(--hit-min);
+  color: var(--ink-1);
+  background: var(--bg-sunken);
+  border: none;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-inset);
+  cursor: pointer;
+  transition: box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.nearest-hard:hover {
+  box-shadow: var(--shadow-inset), 0 0 0 1.5px var(--line-strong);
+}
+
+.nearest-hard:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-inset), var(--shadow-focus);
+}
+
+.nearest-hard-text {
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  word-break: break-word;
+}
+
+/* ---------- overview up-next ---------- */
+.upnext-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.upnext-group {
+  display: flex;
+  flex-direction: column;
+  /* Breathing between group head and its first row; row-to-row spacing
+     still comes from list-row's own top hairline. */
+  gap: var(--space-2);
+}
+
+/* Hairline between groups so reminders / hard / attention / today / review
+   read as distinct sections instead of one dense stack. First group has no
+   line — the block's own eyebrow serves as its top boundary. */
+.upnext-group + .upnext-group {
+  border-top: 1px solid var(--line-1);
+  padding-top: var(--space-3);
+}
+
+/* Non-first subhead inside a group (e.g. 缺少下一步 after 未排期 inside
+   attention) needs real air, not the 8px it inherits from the base subhead
+   padding — otherwise the two subgroups fuse. */
+.upnext-group > .upnext-subhead ~ .upnext-subhead {
+  padding-top: var(--space-4);
+}
+
+.upnext-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.upnext-subhead {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--ink-2);
+  padding-top: var(--space-2);
+}
+
+.upnext-row {
+  padding: var(--space-1) 0;
+  border-top: none;
+}
+
+/* Each row is its own sunken tile — the block itself is raised (bg-surface
+   with shadow-raised), so each item reads as a well cut into it. Cancels the
+   base .sub-open's negative margin (that recipe is for a flat text row with
+   an invisible hit surface — a real tile needs real edges) and takes over
+   both hover and focus visuals so the base's bg-tint / plain halo don't win. */
+.upnext-row .sub-open {
+  padding: var(--space-2) var(--space-3);
+  margin: 0;
+  background: var(--bg-sunken);
+  box-shadow: var(--shadow-inset);
+  border-radius: var(--radius-md);
+  transition: box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.upnext-row .sub-open:hover {
+  background: var(--bg-sunken);
+  box-shadow: var(--shadow-inset-deep);
+}
+
+.upnext-row .sub-open:focus-visible {
+  box-shadow: var(--shadow-inset), var(--shadow-focus);
+}
+
+/* Inside a tile the "pull badge to the sub-open visual edge" trick from
+   .sub-meta > .badge:first-child would push it past the tile's own inner
+   padding; reset so the badge sits inside the well like everything else. */
+.upnext-row .sub-meta > .badge:first-child {
+  margin-left: 0;
+}
+
+/* Unread reminder dot: ember — proactive moments carry the lamp color. */
+.notif-dot {
+  background: var(--ember-500);
+}
+
+/* ---------- desktop: calendar main + 320px upcoming rail ---------- */
+@media (min-width: 980px) {
+  .schedule-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: var(--space-4);
+    align-items: start;
+  }
+
+  /* Long up-next lists scroll inside the card instead of stretching the
+     right column past the viewport. */
+  .upnext-scroll {
+    max-height: calc(100vh - 220px);
+    overflow-y: auto;
+    margin-right: calc(-1 * var(--space-2));
+    padding-right: var(--space-2);
+  }
+}
+
+/* ============================================================
+   FullCalendar v6 overrides — the only place FC selectors are
+   allowed. Strategy: map --fc-* variables to our tokens, then
+   flatten the few stubborn defaults (link colors, borders,
+   popover chrome). Grid hairlines use --line-1: the day grid is
+   structural, so hairlines are fine (the no-stroke rule is
+   about cards). Both themes resolve through the same tokens.
+   ============================================================ */
+.schedule-cal {
+  --fc-small-font-size: var(--text-sm);
+  --fc-page-bg-color: transparent;
+  --fc-neutral-bg-color: transparent;
+  --fc-neutral-text-color: var(--ink-3);
+  --fc-border-color: var(--line-1);
+
+  --fc-event-bg-color: transparent;
+  --fc-event-border-color: transparent;
+  --fc-event-text-color: var(--ink-1);
+  --fc-event-selected-overlay-color: transparent;
+
+  --fc-more-link-bg-color: transparent;
+  --fc-more-link-text-color: var(--ink-3);
+
+  --fc-highlight-color: color-mix(in srgb, var(--primary-500) 12%, transparent);
+  --fc-today-bg-color: color-mix(in srgb, var(--primary-500) 7%, transparent);
+  --fc-now-indicator-color: var(--ember-500);
+}
+
+.schedule-cal .fc {
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+}
+
+/* Outer frame: keep the grid airy — no heavy outer border. */
+.schedule-cal .fc-theme-standard .fc-scrollgrid {
+  border-color: transparent;
+}
+
+.schedule-cal .fc-theme-standard th {
+  border-color: transparent;
+}
+
+/* Weekday header: quiet caps row in ink-4, no link styling. */
+.schedule-cal .fc .fc-col-header-cell-cushion {
+  color: var(--ink-4);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-wide);
+  text-decoration: none;
+  padding: 6px 4px;
+}
+
+/* Day numbers: mono, tertiary; neighbor months fade to disabled ink. */
+.schedule-cal .fc .fc-daygrid-day-number {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+  text-decoration: none;
+  padding: 6px 8px 2px;
+}
+
+.schedule-cal .fc .fc-day-other .fc-daygrid-day-number {
+  color: var(--ink-4);
+  opacity: 0.7;
+}
+
+.schedule-cal .fc .fc-day-today .fc-daygrid-day-number {
+  color: var(--primary-600);
+  font-weight: var(--weight-semibold);
+}
+
+[data-theme="yoru"] .schedule-cal .fc .fc-day-today .fc-daygrid-day-number {
+  color: var(--primary-500);
+}
+
+.schedule-cal .fc .fc-daygrid-day-frame {
+  min-height: 76px;
+}
+
+/* Event wrappers: flatten FC's own chrome completely — the .event-chip
+   inside carries all the visual weight. */
+.schedule-cal .fc .fc-daygrid-event {
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-xs);
+  margin: 1px 3px;
+  padding: 0;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.schedule-cal .fc .fc-daygrid-event:hover {
+  background: var(--bg-tint);
+}
+
+.schedule-cal .fc .fc-daygrid-dot-event {
+  padding: 0;
+}
+
+.schedule-cal .fc .fc-daygrid-dot-event:hover {
+  background: var(--bg-tint);
+}
+
+.schedule-cal .fc .fc-h-event {
+  border: none;
+  background: transparent;
+}
+
+.schedule-cal .fc .fc-event:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+/* The chip itself: 7px status dot + optional time + 13px title. */
+.event-chip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  width: 100%;
+  padding: 2px 5px;
+  cursor: pointer;
+}
+
+.event-chip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.event-chip-time {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--ink-3);
+  flex: none;
+}
+
+.event-chip-title {
+  font-size: var(--text-base);
+  line-height: var(--leading-tight);
+  color: var(--ink-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+/* Hard deadlines read a touch heavier; ember dot comes from inline style. */
+.event-chip.hard .event-chip-title {
+  font-weight: var(--weight-medium);
+}
+
+/* Overdue: unmistakable but not shouting — error ink, error dot (inline). */
+.event-chip.overdue .event-chip-title,
+.event-chip.overdue .event-chip-time {
+  color: var(--error-700);
+}
+
+/* Done / missed events stay visible but recede. */
+.event-chip.done .event-chip-title,
+.event-chip.missed .event-chip-title {
+  color: var(--ink-4);
+  text-decoration: line-through;
+}
+
+.event-chip.done .event-chip-dot,
+.event-chip.missed .event-chip-dot {
+  opacity: 0.45;
+}
+
+/* "+N 更多" link. */
+.schedule-cal .fc .fc-daygrid-more-link {
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+  border-radius: var(--radius-xs);
+  padding: 1px 5px;
+  margin: 0 3px;
+}
+
+.schedule-cal .fc .fc-daygrid-more-link:hover {
+  background: var(--bg-tint);
+}
+
+/* The day popover behind "+N 更多": a pop surface, not a bordered box. */
+.schedule-cal .fc .fc-popover {
+  background: var(--bg-elevated);
+  border: none;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-pop);
+  overflow: hidden;
+}
+
+.schedule-cal .fc .fc-popover-header {
+  background: transparent;
+  padding: var(--space-2) var(--space-3) 0;
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+
+.schedule-cal .fc .fc-popover-close {
+  color: var(--ink-3);
+  opacity: 1;
+}
+
+.schedule-cal .fc .fc-popover-body {
+  padding: var(--space-2);
+  min-width: 180px;
+}
+
+/* Drag mirror keeps the chip look on a lifted surface. */
+.schedule-cal .fc .fc-event-mirror {
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-pop);
+  border-radius: var(--radius-xs);
+}
+
+/* Mobile: tighter cells; the per-event time yields space to titles. */
+@media (max-width: 640px) {
+  .schedule-cal .fc .fc-daygrid-day-frame {
+    min-height: 64px;
+  }
+
+  .schedule-cal .fc .fc-daygrid-day-number {
+    padding: 4px 6px 2px;
+  }
+
+  .event-chip {
+    padding: 1px 3px;
+    gap: 4px;
+  }
+
+  .event-chip-time {
+    display: none;
+  }
+}
+
+/* ============================================================
+   Platform-version unit — sub detail 平台版本 block, version
+   dialog, merged publish badges. Same vocabulary as above.
+   ============================================================ */
+
+/* Badge tones for version status + merged publish progress — semantic
+   pairs (100 bg / 700 text) that both themes resolve. */
+.badge.pv-frost {
+  background: var(--frost-100);
+  color: var(--frost-700);
+}
+
+.badge.pv-success {
+  background: var(--success-100);
+  color: var(--success-700);
+}
+
+.badge.pv-warning {
+  background: var(--warning-100);
+  color: var(--warning-700);
+}
+
+.badge.pv-muted {
+  color: var(--ink-4);
+}
+
+/* Anchors wearing button clothes (external work link on a version row,
+   打开链接 in the dialog head) — the classes carry the look, the tag
+   carries target=_blank; just strip the underline. */
+a.icon-btn,
+a.btn {
+  text-decoration: none;
+}
+
+/* Post-publish review nudge: a calm sunken inline bar, never a blocking
+   dialog (PRD 8.4). */
+.pv-nudge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  background: var(--bg-sunken);
+  box-shadow: var(--shadow-inset);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+}
+
+.pv-nudge-text {
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+
+.pv-nudge-actions {
+  display: flex;
+  gap: var(--space-1);
+}
+
+/* 关联事件 picker: select grows, action stays put. */
+.pv-link-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pv-link-row .input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  font-size: var(--text-sm);
+}
+
+.pv-link-row .btn {
+  flex: none;
+}
+
+/* ============================================================
+   Attachments unit — 共享素材 block (mother + sub detail),
+   image grid, material rows, recycle view, image viewer, PV
+   cover section. Same vocabulary: media sits in sunken wells,
+   rows reuse .list-row / .sub-open, no hover tricks on tiles.
+   ============================================================ */
+
+/* Image grid: 2-3 columns on the phone shell, 4-5 on desktop. */
+.att-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--space-2);
+}
+
+/* Tile: quiet button — the thumb well carries the visual weight;
+   no lift/zoom on hover (README: calm, no flourishes). */
+.att-tile {
+  font: inherit;
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  text-align: left;
+  border-radius: var(--radius-md);
+}
+
+.att-tile:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.att-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  background: var(--bg-sunken);
+  box-shadow: var(--shadow-flat);
+}
+
+.att-caption {
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+  line-height: var(--leading-snug);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 2px;
+}
+
+/* Material rows: 18px kind icon + one-line summary + caption. */
+.att-row-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  color: var(--ink-3);
+  margin-top: 2px;
+}
+
+.att-row-icon svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.75;
+}
+
+.att-row-icon.deleted {
+  color: var(--ink-4);
+}
+
+.att-clip {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Paths and links read mono — console voice for machine strings. */
+.att-loc {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+/* Expanded text note: sunken panel, full text, pre-wrap. */
+.att-note-full {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--ink-1);
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: var(--bg-sunken);
+  box-shadow: var(--shadow-inset);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+}
+
+/* Anchor rows (external links) wear the same clickable-row clothes. */
+a.sub-open {
+  text-decoration: none;
+}
+
+/* 「最近删除 N」— a faded footer link. */
+.att-deleted-toggle {
+  color: var(--ink-4);
+  padding-left: 0;
+}
+
+.att-deleted-list {
+  border-top: 1px solid var(--line-1);
+}
+
+/* Add-menu rows: option-row look with an 18px leading glyph. */
+.att-menu-row svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.75;
+  color: var(--ink-3);
+  flex: none;
+}
+
+/* Image viewer: original image constrained to the dialog, meta in
+   quiet mono. Desktop gets a wider centered window via .modal-wide. */
+.att-viewer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.att-viewer-img {
+  display: block;
+  max-width: 100%;
+  max-height: 62vh;
+  margin: 0 auto;
+  object-fit: contain;
+  border-radius: var(--radius-md);
+  background: var(--bg-sunken);
+}
+
+.att-viewer-meta {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+  word-break: break-all;
+}
+
+.att-viewer-actions {
+  justify-content: flex-start;
+}
+
+/* PV cover section: current cover thumb (or a faded 未设置) + actions. */
+.pv-cover-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.pv-cover-thumb {
+  display: block;
+  width: 112px;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  background: var(--bg-sunken);
+  box-shadow: var(--shadow-flat);
+}
+
+.pv-cover-empty {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-4);
+}
+
+.pv-cover-actions {
+  display: flex;
+  gap: var(--space-1);
+}
+
+@media (min-width: 980px) {
+  .att-grid {
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+    gap: var(--space-3);
+  }
+
+  .modal.modal-wide {
+    max-width: 760px;
+  }
+}
+
+/* ============================================================
+   Execution records unit — 执行记录 block on both detail pages,
+   the record dialog (read → inline edit → confirm delete) and
+   the event picker. Same vocabulary as everything above; the
+   only genuinely new shapes are a compact field grid and a
+   two-line pick row.
+   ============================================================ */
+
+/* The fourth result tone, completing the semantic 100/700 badge pairs the
+   platform-version unit defines (失败 borrows .btn danger's error palette). */
+.badge.pv-error {
+  background: var(--error-100);
+  color: var(--error-700);
+}
+
+/* 类型 shortcut chips: they are inert while the form submits, and disabled
+   controls lose their shadow entirely (README). */
+.er-type-chips .filter-chip:disabled {
+  cursor: default;
+  color: var(--ink-4);
+  box-shadow: none;
+}
+
+/* 资源与环境: eight optional fields. Compact so the group reads as one
+   skippable band, two columns once the dialog is wide enough. Height and
+   padding follow .composer .input / .check-add .input; font-size is left
+   alone so these inherit the same --text-base as every other .input.
+   minmax(0, …) is load-bearing: a bare 1fr floors each column at the
+   input's intrinsic min-content width (~207px), overflowing the dialog. */
+.er-compact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.er-compact .input {
+  min-height: 40px;
+  padding: 10px var(--space-3);
+}
+
+/* Event picker rows: title over time, so a long title never squeezes the
+   time off the row at 375px. */
+.er-pick-row {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+}
+
+.er-pick-row .option-label {
+  flex: none;
+  max-width: 100%;
+  line-height: var(--leading-snug);
+  word-break: break-word;
+}
+
+.er-pick-row .option-hint {
+  flex: none;
+  max-width: 100%;
+}
+
+/* Deletion is permanent here — the destructive action sits below a hairline
+   so it is never the button she reaches for by accident. */
+.er-danger-row {
+  border-top: 1px solid var(--line-1);
+  padding-top: var(--space-3);
+}
+
+@media (min-width: 980px) {
+  .er-compact {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-2) var(--space-3);
+  }
+}
+
+/* ============================================================
+   === Review unit === (PRD 8.4 / 6.4)
+
+   The 复盘 block reuses the existing vocabulary almost whole:
+   .field for the 复盘状态 select, .info-list for the read view
+   (its .info-value already carries white-space: pre-wrap, which
+   review prose needs), .filter-chip for the 形式 switch and
+   .subview for the hairline above the destructive row. The one
+   genuinely new shape is the disabled state of the kind chips.
+   ============================================================ */
+
+/* 形式 chips go inert while the dialog is submitting, and a disabled control
+   loses its shadow entirely (README: "Disabled removes all shadows"). Same
+   rule the 执行记录 type chips carry. */
+.rv-kind-chips .filter-chip:disabled {
+  cursor: default;
+  color: var(--ink-4);
+  box-shadow: none;
+}
+
+/* ============================================================
+   === Image group ordering === (PRD 7.3)
+
+   Drag-to-reorder on the 共享素材 image grid. dnd-kit owns every
+   transform — the gap that opens under a dragged tile is its
+   own doing — so the only thing CSS adds is the tile's raised
+   look while it is in the air, taken straight from the
+   elevation vocabulary (README: --shadow-lifted is the same
+   shape as --shadow-raised with more depth, for the surface
+   currently under the hand).
+
+   Deliberately NO touch-action on the tile: the touch sensor
+   waits 200ms before it claims the gesture, and touch-action
+   none would kill the page's own vertical scrolling long before
+   that — a swipe over the grid has to keep scrolling.
+   ============================================================ */
+
+.att-tile.dragging {
+  /* Above its neighbours while they slide out of the way. */
+  position: relative;
+  z-index: 1;
+  cursor: grabbing;
+}
+
+.att-tile.dragging .att-thumb {
+  box-shadow: var(--shadow-lifted);
+}
+
+/* ============================================================
+   === Storyboard unit === (PRD 7.2 / 6.4)
+
+   The 分镜 block on a video sub-project: a 清单 of shots, each
+   numbered from its index, with a status dot and a drag handle.
+   Almost everything is existing vocabulary — .list-row, .sub-open,
+   .status-dot, .subview, .option-list — so what follows is only
+   the shapes this unit genuinely adds: the leading shot number,
+   the handle, the compact field grids in the editor and the
+   lifted look a row takes while it is in the air.
+
+   Deliberately NO touch-action on the handle: the touch sensor
+   waits 200ms before it claims the gesture, so a swipe that starts
+   on the handle still scrolls the page, and touch-action none
+   would kill that long before the delay elapses. Same reasoning
+   as the image grid.
+   ============================================================ */
+
+/* 镜 1, 镜 2, … — the row's index made visible. min-width keeps two-digit
+   numbers from shifting the dot and the title out of column. */
+.sb-index {
+  flex: none;
+  min-width: 34px;
+  padding-top: 1px;
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+/* .list-row aligns to flex-start, so the dot needs its own nudge down onto
+   the title's first line. */
+.sb-dot {
+  margin-top: 6px;
+}
+
+/* Description and meta each stay on one line: the row is a scan surface, and
+   the whole text is one tap away in the editor. */
+.sb-clip {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 景别 / 机位 / 运动 read as label + value on the meta line — the labels are
+   load-bearing, because empty fields are skipped and a bare 平视 would not
+   say which of the three it is. */
+.sb-key {
+  color: var(--ink-4);
+  margin-right: 4px;
+}
+
+/* The status word leads the meta line and is the one thing on it she reads
+   mid-shoot, so it sits one step up the ink ramp from the values beside it —
+   above .list-row-sub's ink-3, still below the title's ink-1. No color here:
+   the dot carries the tone, and a tinted word on a neutral line would read as
+   a badge that is not one. */
+.sb-status {
+  color: var(--ink-2);
+  font-weight: var(--weight-medium);
+}
+
+.sb-handle {
+  cursor: grab;
+  color: var(--ink-4);
+}
+
+.sb-handle:active {
+  cursor: grabbing;
+}
+
+/* Above its neighbours while they slide out of the way. The row leaves the
+   hairline flow, so it takes the elevated surface and the lifted shadow —
+   the same "currently under the hand" recipe the image tiles use. */
+.sb-row.dragging {
+  position: relative;
+  z-index: 1;
+  border-top-color: transparent;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-lifted);
+}
+
+/* 拍法 (three) and 现场 (four): optional fields, compact so each group reads
+   as one skippable band, two columns once the dialog is wide enough. Same
+   shape as .er-compact — minmax(0, …) is load-bearing, since a bare 1fr
+   floors each column at the input's intrinsic min-content width and
+   overflows the dialog. */
+.sb-compact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.sb-compact .input {
+  min-height: 40px;
+  padding: 10px var(--space-3);
+}
+
+/* Copy and delete sit below the form's own actions, behind the .subview
+   hairline, so neither is the button she reaches for by accident. The hint
+   under 复制 says out loud what a copy does not carry. */
+.sb-tail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+@media (min-width: 980px) {
+  .sb-compact {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-2) var(--space-3);
+  }
+}
+
+/* ============================================================
+   === Storyboard 6.4b === (PRD 7.2 / 6.4)
+
+   Two additions to the 分镜 block: a shot's 参考图 inside the
+   editor, and the 故事板 card view behind the 清单 · 故事板
+   toggle. The reference grid borrows .att-grid / .att-tile /
+   .att-thumb wholesale — the classes are the shared thing here,
+   not the component, the same way the PV cover picker borrows
+   them. So only the card itself is genuinely new vocabulary.
+   ============================================================ */
+
+/* The section stacks; only 加参考图 declines to stretch across it. */
+.sb-ref {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.sb-ref > .btn {
+  align-self: flex-start;
+}
+
+/* Which image 「这张」 means. The armed tile takes the house selected state —
+   inset plus a 1.5px primary stroke, never a tint — so the confirm underneath
+   is not asking about a picture she cannot see it is asking about. */
+.sb-ref-armed .att-thumb {
+  box-shadow: var(--shadow-inset-deep), 0 0 0 1.5px var(--primary-500);
+}
+
+.sb-ref-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Three things do not fit one line in the 375px shell, so the toggle and
+   加一个镜头 travel as a pair and wrap together to a second row. */
+.sb-head {
+  flex-wrap: wrap;
+  row-gap: var(--space-2);
+}
+
+.sb-head-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Two columns on the phone shell, more as the desktop shell widens — the same
+   steps .att-grid takes, one size up because a card carries text as well.
+   The gap steps with it for a reason that is not cosmetic: the 375px shell
+   leaves the grid 311px, and 150 + 150 + 12 is 312. One pixel of gap is the
+   difference between two columns and one. */
+.sb-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-2);
+}
+
+/* Quiet button, like .att-tile: the cover well carries the weight and nothing
+   lifts or zooms on hover. */
+.sb-card {
+  font: inherit;
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  text-align: left;
+  border-radius: var(--radius-md);
+}
+
+.sb-card:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+/* 16/9, because this is a video shot and 16:9 is what she will actually
+   frame — not the square the 共享素材 grid uses for a mixed pile of images. */
+.sb-card-cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  background: var(--bg-sunken);
+  box-shadow: var(--shadow-flat);
+}
+
+/* No cover: the same sunken well, one muted glyph, no words. A card that
+   printed 「还没有参考图」 would shout the absence on every unshot card. */
+.sb-card-blank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-4);
+}
+
+.sb-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* The row's index reserves a 34px column so numbers line up down the list; on
+   a card it sits next to the dot instead and wants no column at all. */
+.sb-card-head .sb-index {
+  min-width: 0;
+  padding-top: 0;
+}
+
+/* Two lines, then ellipsis. The card has room the row does not, and the whole
+   description is still one tap away. */
+.sb-card-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  color: var(--ink-1);
+}
+
+/* Same 景别 / 机位 / 运动 line the row prints, held to one line. */
+.sb-card-meta {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+  color: var(--ink-3);
+}
+
+@media (min-width: 980px) {
+  .sb-cards {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: var(--space-3);
+  }
+}
+
+/* ============================================================
+   === Field mode 6.5 === (PRD 7.2)
+
+   The shoot-floor view of one storyboard: the only screen that
+   keeps working when the signal drops. Everything here is sized
+   for one hand, outdoors, at arm's length — the description
+   steps up to text-lg, every status chip clears --hit-min, and
+   nothing hides behind a menu or a modal.
+
+   Deliberately absent: any reference-image vocabulary. Field
+   mode draws no thumbnails at all, so it borrows .sb-index and
+   .sb-key from the storyboard and nothing else.
+   ============================================================ */
+
+/* Sticky under the app bar, and only rendered when it has something to say.
+   Opaque rather than glass: it sits over a scrolling list that must not read
+   through it while she is counting 「还有几条没上传」. */
+.fm-strip {
+  position: sticky;
+  top: 44px;
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-elevated);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-raised);
+}
+
+.fm-strip-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.fm-strip-text {
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  color: var(--ink-2);
+}
+
+/* Amber means 「something of yours is still on this phone」 and nothing else.
+   Plain offline with an empty queue is information, so it stays on the ink
+   ramp — an amber line for a state where nothing is at stake would spend the
+   colour before the state that needs it arrives. */
+.fm-strip-text.warn {
+  color: var(--warning-500);
+  font-weight: var(--weight-medium);
+}
+
+.fm-strip-note {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+  color: var(--ink-3);
+}
+
+.fm-strip-note.warn {
+  color: var(--warning-500);
+}
+
+/* Rows are top-level cards, not children of a .block: at 375px that buys the
+   chips 32px of width, which is the difference between three per line and
+   two. */
+.fm-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.fm-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-raised);
+}
+
+.fm-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+/* 未同步 sits one step up the ink ramp — readable, not alarming. A queued edit
+   is the normal state of this page mid-shoot, and amber on every row would
+   spend the alarm before 别处已改 needs it. */
+.fm-mark {
+  flex: none;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-snug);
+  color: var(--ink-2);
+}
+
+.fm-mark.warn {
+  color: var(--warning-500);
+}
+
+/* Three lines, then ellipsis. Not one line like the storyboard row — she has
+   to actually read this one to know which setup it is — and not unbounded,
+   or one wordy shot pushes the next off the screen. */
+.fm-desc {
+  margin: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  font-size: var(--text-lg);
+  line-height: var(--leading-snug);
+  color: var(--ink-1);
+}
+
+.fm-meta {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  color: var(--ink-3);
+}
+
+.fm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-top: var(--space-1);
+}
+
+/* flex-basis 88px is load-bearing: the 375px shell leaves a row 311px inside
+   its padding, and 88 + 88 + 88 + 8 + 8 = 280 fits while a fourth does not.
+   So the five chips break 3 + 2 and then grow to fill their line — never
+   shrinking below --hit-min, which is the floor a wet fingertip needs. */
+.fm-chip {
+  flex: 1 1 88px;
+  font: inherit;
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  min-height: var(--hit-min);
+  padding: 0 var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  color: var(--ink-2);
+  background: var(--bg-elevated);
+  border: none;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-raised);
+  cursor: pointer;
+  transition: box-shadow var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.fm-chip:active:not(:disabled) {
+  box-shadow: var(--shadow-inset);
+  transform: scale(0.985);
+}
+
+.fm-chip:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-raised), var(--shadow-focus);
+}
+
+/* README rule: inset plus a 1.5px primary stroke, never a tinted fill. */
+.fm-chip.on {
+  color: var(--ink-1);
+  box-shadow: var(--shadow-inset-deep), 0 0 0 1.5px var(--primary-500);
+}
+
+.fm-chip.on:focus-visible {
+  box-shadow: var(--shadow-inset-deep), 0 0 0 1.5px var(--primary-500),
+    var(--shadow-focus);
+}
+
+/* Disabled keeps its shadows, unlike .btn: a sync run must not erase the ring
+   that says which status this shot is currently at. Only the word dims. */
+.fm-chip:disabled {
+  cursor: default;
+  color: var(--ink-4);
+}
+
+.fm-chip.on:disabled {
+  color: var(--ink-2);
+}
+
+/* Collapsed 现场备注 — the whole strip is the tap surface, same treatment as
+   .option-row, held to --hit-min for the same reason the chips are. */
+.fm-note-open {
+  font: inherit;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--hit-min);
+  padding: var(--space-2) var(--space-3);
+  color: var(--ink-1);
+  background: var(--bg-elevated);
+  border: none;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-flat);
+  cursor: pointer;
+  transition: box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.fm-note-open:hover:not(:disabled) {
+  box-shadow: var(--shadow-raised);
+}
+
+.fm-note-open:active:not(:disabled) {
+  box-shadow: var(--shadow-inset);
+}
+
+.fm-note-open:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-flat), var(--shadow-focus);
+}
+
+.fm-note-open:disabled {
+  cursor: default;
+  color: var(--ink-4);
+}
+
+.fm-note-preview {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--text-md);
+  line-height: var(--leading-snug);
+}
+
+.fm-note-preview.empty {
+  color: var(--ink-3);
+}
+
+.fm-note-edit {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.fm-note-input {
+  width: 100%;
+  font-size: var(--text-md);
+}
+
+.fm-row-error {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+  color: var(--error-500);
+}
+
+/* Inline, never a dialog: the decision belongs next to the shot it is about,
+   and a modal here would cover the other nineteen rows she is comparing it
+   against. Sunken, so it reads as a well cut into the row rather than a
+   second card stacked on it. */
+.fm-conflict {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--bg-sunken);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-inset);
+}
+
+.fm-conflict-line {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  color: var(--ink-2);
+}
+
+.fm-conflict-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+@media (min-width: 980px) {
+  /* The app bar goes fixed and grows to 56px at this breakpoint. */
+  .fm-strip {
+    top: calc(56px + var(--space-3));
+  }
+}
+
+/* ============================================================
+   === Settings 7.3 === (PRD 7.3)
+
+   One page, two blocks, no new structural ideas: .block and
+   .btn carry the layout, and these rules cover only the three
+   things the export result says that nothing else in the app
+   says — an archive filename, a count line, and a warning that
+   some originals were not on disk.
+
+   Deliberately absent: any progress vocabulary. The server
+   builds the whole zip inside one request and reports nothing
+   until it is closed, so there is no bar, no percentage and no
+   spinner here to style.
+   ============================================================ */
+
+/* Long-form prose, not a field label: sits on ink-2, fills the card so a
+   wide viewport doesn't leave a puzzling right-hand margin. */
+.settings-prose {
+  margin: 0;
+  font-size: var(--text-md);
+  line-height: var(--leading-relaxed);
+  color: var(--ink-2);
+}
+
+/* .block is a stretch column, so a bare .btn child would grow to the whole
+   width of the card. Both actions on this page hug their own label instead. */
+.settings-action {
+  align-self: flex-start;
+}
+
+/* A sunken well rather than a second raised card: the result belongs to the
+   button above it, not beside it. Same recipe as .fm-conflict. */
+.export-result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--bg-sunken);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-inset);
+}
+
+/* The filename is one unbroken mono token with nowhere to wrap, and it would
+   push the panel wider than a 375px screen. `anywhere` rather than
+   `break-all`: it splits the filename because that token genuinely cannot
+   fit, but still prefers the space before the size, so 13KB does not end up
+   with its B on the next line. */
+.export-filename {
+  margin: 0;
+  color: var(--ink-1);
+  overflow-wrap: anywhere;
+}
+
+.export-line {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  color: var(--ink-2);
+}
+
+/* Amber, and never folded into the lines above it: some of her images are not
+   in that archive, and it is the one thing on this panel she must not miss. */
+.export-warn {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  color: var(--warning-500);
+}
+
+/* Backup-status rows: same voice as .export-line, with the status color on
+   the whole row so the eye catches it without reading. Amber = cannot tell
+   (unknown state, mid thresholds), red = genuinely bad (failed backup,
+   capacity past the critical line). Green marks only a verified success,
+   and only the word itself — the app's rule of never painting "unknown"
+   as fine lives in SettingsPage/backups.py, this file just holds the hues. */
+.backup-line {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  color: var(--ink-2);
+}
+
+.backup-line.warn {
+  color: var(--warning-500);
+}
+
+.backup-line.crit {
+  color: var(--error-500);
+}
+
+.backup-ok {
+  color: var(--success-500);
+}
+
+.backup-bad {
+  color: var(--error-500);
+}
+
+.settings-version {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  color: var(--ink-3);
+}
+
+/* ============================================================
+   === Mobile filter rows ===
+
+   Below the 980px desktop layout .shell is capped at 480px, so the
+   content column is 448px wide however big the viewport gets. The
+   日程 filter row needs 492px (212px select + 8px + 272px of chips),
+   so it has always wrapped, and each wrapped row stopped wherever
+   its own content ran out — measured right edges of 244 / 318 / 238
+   inside a column ending at 344. These rules pull the flagged rows
+   out to the full content column so the right edge lines up.
+
+   Scoped to below 980px deliberately: from 980px the main column is
+   689px, every row already fits on one line, and desktop stays as it
+   is. This is the complement of the min-width: 980px blocks above,
+   not the max-width: 640px calendar block — between 641px and 979px
+   the shell is still the 480px mobile one, so a 640px cutoff would
+   leave that whole range ragged.
+
+   Last section in the file so it outranks the base rules it relaxes
+   (.schedule-mother-select sets max-width later than the chip rules).
+   ============================================================ */
+@media (max-width: 979.98px) {
+  /* Fills the row instead of hugging the longest 母项目 name. Leaves
+     empty space to the right of 全部项目; that cost is accepted. */
+  .schedule-mother-select {
+    max-width: none;
+    width: 100%;
+  }
+
+  /* .page-head already wraps here, but a content-width child stops
+     short of the right edge. 100% claims the whole line; the two
+     buttons then split it exactly in half. */
+  .page-head-actions {
+    width: 100%;
+  }
+
+  .page-head-actions .btn {
+    flex: 1 1 0;
+  }
+
+  /* An opt-in modifier, never bare .chip-row: the same class carries
+     the 时间模式 pair inside dialogs, the 视图 toggle on the storyboard
+     and the 14/30 天 window, and pulling two chips across a whole row
+     would be a new kind of ugly. Only the two rows Yoru flagged opt in.
+
+     Every wrapped line stretches, so the last line's chips come out
+     wider than the first line's. Flex cannot single out the last line,
+     and these labels carry live counts, so an :nth-child rule that
+     centred it would break as soon as a count went from 9 to 10. Both
+     edges line up, which is what was asked for. */
+  .chip-row-fill {
+    width: 100%;
+  }
+
+  .chip-row-fill .filter-chip {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+
+/* ============================================================
+   === Storyboard print view === (spec v0.8 §4)
+
+   The whole-page storyboard sheet that Ctrl+P prints. Rendered
+   outside AppShell, so nothing here inherits the tab bar or
+   sidenav layout. Screen styling is deliberately unadorned —
+   the goal is a paper-first sheet that survives A4 landscape.
+   ============================================================ */
+
+.sb-print {
+  padding: var(--space-4);
+  color: var(--ink-1);
+  background: var(--page-wash);
+  min-height: 100vh;
+}
+
+.sb-print-shell {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-4);
+}
+
+.sb-print-tools {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.sb-print-header {
+  margin-bottom: var(--space-3);
+  border-bottom: 1px solid var(--ink-5);
+  padding-bottom: var(--space-2);
+}
+
+.sb-print-title {
+  margin: 0 0 var(--space-1) 0;
+  font-size: var(--text-lg);
+  line-height: var(--leading-snug);
+  font-weight: var(--weight-medium);
+  color: var(--ink-1);
+}
+
+.sb-print-meta {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+}
+
+.sb-print-meta .sep {
+  color: var(--ink-4);
+}
+
+.sb-print-empty {
+  padding: var(--space-4);
+  color: var(--ink-3);
+  text-align: center;
+}
+
+.sb-print-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  color: var(--ink-1);
+}
+
+.sb-print-table thead th {
+  text-align: left;
+  vertical-align: top;
+  padding: var(--space-2);
+  border-bottom: 1.5pt solid var(--ink-2);
+  font-weight: var(--weight-medium);
+  background: var(--bg-sunken);
+}
+
+.sb-print-table tbody td {
+  vertical-align: top;
+  padding: var(--space-2);
+  border-bottom: 0.5pt solid var(--ink-5);
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.sb-print-col-index { width: 6%; }
+.sb-print-col-thumb { width: 12%; }
+.sb-print-col-desc { width: 26%; }
+.sb-print-col-shoot { width: 14%; }
+.sb-print-col-scene { width: 16%; }
+.sb-print-col-status { width: 8%; }
+.sb-print-col-note { width: 18%; }
+
+.sb-print-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--bg-sunken);
+  overflow: hidden;
+}
+
+.sb-print-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.sb-print-thumb-empty {
+  background: var(--bg-sunken);
+}
+
+.sb-print-badge {
+  position: absolute;
+  bottom: 2pt;
+  right: 2pt;
+  padding: 0 4pt;
+  border-radius: 999px;
+  background: var(--ink-1);
+  color: var(--bg-elevated);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+}
+
+.sb-print-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2pt;
+}
+
+.sb-print-line {
+  display: block;
+}
+
+.sb-print-key {
+  color: var(--ink-3);
+  margin-right: 4pt;
+}
+
+.sb-print-value {
+  color: var(--ink-1);
+}
+
+@page {
+  size: A4 landscape;
+  /* Small but honest margins: printers eat 0.4in reliably and Ctrl+P will
+     add its own on top when needed. */
+  margin: 12mm 10mm;
+}
+
+@media print {
+  /* Force the surface white; a themed page-wash would print as a big grey
+     rectangle. Same reason bg-elevated is coerced. */
+  html,
+  body,
+  #root,
+  .sb-print {
+    background: #fff !important;
+    color: #000 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    min-height: 0 !important;
+  }
+
+  .sb-print-tools {
+    display: none !important;
+  }
+
+  .sb-print-table {
+    color: #000;
+  }
+
+  .sb-print-table thead {
+    /* Repeat the header on every page — spec §4. */
+    display: table-header-group;
+  }
+
+  .sb-print-table tbody {
+    display: table-row-group;
+  }
+
+  .sb-print-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .sb-print-table thead th {
+    background: #f0f0f0 !important;
+    border-bottom: 1.5pt solid #000 !important;
+    color: #000 !important;
+  }
+
+  .sb-print-table tbody td {
+    border-bottom: 0.5pt solid #999 !important;
+    color: #000 !important;
+  }
+
+  .sb-print-key {
+    color: #444 !important;
+  }
+
+  .sb-print-value {
+    color: #000 !important;
+  }
+
+  .sb-print-badge {
+    background: #000 !important;
+    color: #fff !important;
+  }
+
+  .sb-print-thumb,
+  .sb-print-thumb-empty {
+    background: #eee !important;
+  }
+
+  .sb-print-title,
+  .sb-print-meta {
+    color: #000 !important;
+  }
+}
+

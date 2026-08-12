@@ -1,0 +1,12 @@
+[Unit]
+Description=Yoru Studio: monthly restic repository integrity check
+
+[Timer]
+# Monthly, lower frequency than retention: this one re-reads pack data across
+# the network and is the most expensive of the four jobs.
+OnCalendar=*-*-01 19:40:00 UTC
+RandomizedDelaySec=1800
+Persistent=true
+
+[Install]
+WantedBy=timers.target

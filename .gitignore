@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Data / runtime (never commit real data)
+data/
+logs/
+backups/
+uploads/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Secrets
+.env
+.env.*
+!.env.example
+!env.production.example
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+src/studio/web/static/app/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.claude/

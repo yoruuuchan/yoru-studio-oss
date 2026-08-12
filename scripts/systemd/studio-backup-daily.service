@@ -1,0 +1,20 @@
+[Unit]
+Description=Yoru Studio: daily restic backup to the off-site repository
+Documentation=file:///opt/studio-backup/backup-linux.sh
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# systemd starts services with no HOME, and restic then cannot find its local
+# metadata cache ("unable to locate cache directory") and re-downloads the
+# index from the off-site host on every run. /root is where the cache already
+# lives, so manual root runs and timer runs share one.
+Environment=HOME=/root
+ExecStart=/opt/studio-backup/backup-linux.sh
+TimeoutStartSec=2h
+# Small VMs (~2 GiB RAM, no swap) get starved fast; the backup must never be
+# the reason the app runs out of memory.
+Nice=10
+IOSchedulingClass=idle

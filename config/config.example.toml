@@ -1,0 +1,35 @@
+# Yoru Studio local configuration example.
+# Copy to config/config.toml and set STUDIO_CONFIG=config/config.toml before
+# running `studio serve` if you want a persistent local override.
+#
+# Every value is optional; the shipped defaults produce a single-user local
+# instance bound to 127.0.0.1:8000 with mode = "local" (auth disabled for
+# developer convenience). Secrets (session_secret, password_hash) MUST be
+# supplied via environment variables and are never read from this file.
+
+[app]
+timezone = "Asia/Shanghai"
+
+[paths]
+# Paths resolve relative to the project root when not absolute.
+data_dir = "data"
+uploads_dir = "uploads"
+backups_dir = "backups"
+logs_dir = "logs"
+
+[server]
+bind_host = "127.0.0.1"
+bind_port = 8000
+
+[security]
+# "local" bypasses authentication and only accepts loopback bind_host.
+# Switch to "remote" (via STUDIO_MODE=remote) once STUDIO_SESSION_SECRET and
+# STUDIO_AUTH_PASSWORD_HASH are set and allowed_hosts is a real hostname list.
+mode = "local"
+allowed_hosts = []          # e.g. ["studio.example.com"] in remote mode
+trusted_proxy_ips = []      # e.g. ["127.0.0.1"] behind a reverse proxy
+session_cookie_name = "studio_session"
+csrf_cookie_name = "studio_csrf"
+session_ttl_hours = 24
+login_max_attempts = 5
+login_window_minutes = 15

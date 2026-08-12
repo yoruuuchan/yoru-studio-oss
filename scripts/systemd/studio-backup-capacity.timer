@@ -1,0 +1,14 @@
+[Unit]
+Description=Yoru Studio: daily restic repository disk capacity monitor
+
+[Timer]
+# 40 minutes after the daily backup, so the reading includes what that backup
+# just wrote. Deliberately a separate timer rather than a tail end of the
+# backup job: a full disk is exactly the condition that makes the backup fail,
+# and that is the worst moment to lose the reading that explains why.
+OnCalendar=*-*-* 18:40:00 UTC
+RandomizedDelaySec=300
+Persistent=true
+
+[Install]
+WantedBy=timers.target

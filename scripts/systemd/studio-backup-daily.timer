@@ -1,0 +1,13 @@
+[Unit]
+Description=Yoru Studio: daily restic backup
+
+[Timer]
+# 18:00 UTC is 03:00 in Yoru's timezone: the app is idle, and it is far from
+# the scheduler container's own 00:00 UTC daily_backup tick.
+OnCalendar=*-*-* 18:00:00 UTC
+RandomizedDelaySec=300
+# Catch up a run missed while the box was down instead of skipping a day.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

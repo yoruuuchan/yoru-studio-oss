@@ -1,0 +1,11 @@
+[Unit]
+Description=Yoru Studio: restic repository disk capacity monitor
+Documentation=file:///opt/studio-backup/backup-capacity-linux.sh
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/studio-backup/backup-capacity-linux.sh
+TimeoutStartSec=10m
+Nice=10

@@ -1,0 +1,6 @@
+# LF everywhere: shell scripts run on Linux servers, and the repo is shared
+# between Windows git and WSL git — CRLF drift breaks both.
+* text=auto eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.sql text eol=lf
