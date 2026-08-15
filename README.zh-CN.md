@@ -264,7 +264,9 @@ curl -X POST https://studio.example.com/api/inbox \
 
 ## License
 
-Yoru Studio 采用 **GNU Affero General Public License, version 3, only**（AGPL-3.0-only）。完整文本见 `LICENSE`。
+Copyright (C) 2026 yoruuuchan.
+
+Yoru Studio 采用 **GNU Affero General Public License, version 3, only**（AGPL-3.0-only）。`LICENSE` 是许可证原文。
 
 一句话解释：你可以自由自托管、使用、修改这些代码来做你自己的创作；但如果你把修改过的版本作为网络服务提供给别人用，你必须把你修改的那份也开源出来。这正是 AGPL 想要的——它的"网络使用"条款（§13）让开源义务在"运行时"就触发，不用等到"分发时"。
 

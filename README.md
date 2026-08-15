@@ -264,7 +264,9 @@ The field is nicknamed "radar" throughout the codebase because it was originally
 
 ## License
 
-Yoru Studio is licensed under **GNU Affero General Public License, version 3, only** (AGPL-3.0-only). See `LICENSE` for the full text.
+Copyright (C) 2026 yoruuuchan.
+
+Yoru Studio is licensed under **GNU Affero General Public License, version 3, only** (AGPL-3.0-only). `LICENSE` contains the verbatim license text.
 
 In one sentence: you may self-host, use, and modify the code freely for your own creative work; if you run a modified version as a network service that other people interact with, you must offer them the source of that modified version. This is exactly what AGPL is designed to enforce — the "network use" clause (§13) makes the reciprocal obligation trigger on running it, not just on distributing it.
 
