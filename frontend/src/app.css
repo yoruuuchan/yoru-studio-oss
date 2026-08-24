@@ -1469,6 +1469,239 @@ select.input {
   padding: 0 var(--space-1);
 }
 
+/* Mother-project view switch. It is a real two-state control, not another
+   navigation layer: the hash route remains the source of truth so refresh,
+   back and forward preserve the selected view. */
+.project-view-tabs {
+  width: min(100%, 280px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: var(--bg-sunken);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-inset);
+}
+
+.project-view-tab,
+.graph-lens-tab {
+  min-height: var(--hit-min);
+  padding: 8px var(--space-3);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-3);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  outline: none;
+  transition: color var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.project-view-tab:hover,
+.graph-lens-tab:hover {
+  color: var(--ink-1);
+  background: var(--bg-tint);
+}
+
+.project-view-tab:focus-visible,
+.graph-lens-tab:focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+
+.project-view-tab.active,
+.graph-lens-tab.active {
+  color: var(--primary-700);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-inset), inset 0 0 0 1.5px var(--primary-500);
+}
+
+/* ---------- derived project graph ---------- */
+.project-graph-block {
+  min-height: 420px;
+}
+
+.graph-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.graph-head-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.graph-lens-tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: var(--bg-sunken);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-inset);
+}
+
+.graph-lens-tab {
+  flex: 1;
+}
+
+.graph-reload {
+  margin-left: auto;
+  color: var(--ink-3);
+}
+
+.graph-caption {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
+.graph-canvas {
+  min-height: 320px;
+  max-height: min(68vh, 760px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-5);
+  background: var(--bg-sunken);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-inset);
+  scrollbar-color: var(--ink-4) transparent;
+}
+
+.graph-svg {
+  min-width: max-content;
+  min-height: 280px;
+  display: grid;
+  place-items: center;
+}
+
+.graph-svg svg {
+  display: block;
+  max-width: none;
+  height: auto;
+  font-family: var(--font-ui) !important;
+}
+
+/* Mermaid receives semantic node classes from StudioGraph. Theme overrides
+   stay here so the generated source remains data-only and both app themes
+   update without weakening Mermaid's strict security mode. */
+.graph-svg .node rect,
+.graph-svg .node polygon,
+.graph-svg .node path {
+  fill: var(--bg-surface) !important;
+  stroke: var(--line-strong) !important;
+}
+
+.graph-svg .node.studio-mother rect,
+.graph-svg .node.studio-mother polygon,
+.graph-svg .node.studio-mother path {
+  fill: var(--primary-100) !important;
+  stroke: var(--primary-500) !important;
+  stroke-width: 1.5px !important;
+}
+
+.graph-svg .node.studio-sub rect,
+.graph-svg .node.studio-sub polygon,
+.graph-svg .node.studio-sub path {
+  fill: var(--bg-elevated) !important;
+  stroke: var(--primary-300) !important;
+}
+
+.graph-svg .node.studio-platform rect,
+.graph-svg .node.studio-platform polygon,
+.graph-svg .node.studio-platform path {
+  fill: var(--frost-100) !important;
+  stroke: var(--frost-500) !important;
+}
+
+.graph-svg .node.studio-shot rect,
+.graph-svg .node.studio-shot polygon,
+.graph-svg .node.studio-shot path {
+  fill: var(--ember-100) !important;
+  stroke: var(--ember-500) !important;
+}
+
+.graph-svg .nodeLabel,
+.graph-svg .edgeLabel,
+.graph-svg text {
+  color: var(--ink-1) !important;
+  fill: var(--ink-1) !important;
+}
+
+.graph-svg .edgeLabel rect,
+.graph-svg .labelBkg {
+  fill: var(--bg-sunken) !important;
+  opacity: 0.96 !important;
+}
+
+.graph-svg .flowchart-link {
+  stroke: var(--ink-3) !important;
+}
+
+.graph-svg marker path {
+  fill: var(--ink-3) !important;
+  stroke: var(--ink-3) !important;
+}
+
+.graph-loading,
+.graph-empty {
+  min-height: 280px;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
+.graph-render-error {
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  color: var(--error-500);
+  text-align: center;
+}
+
+.graph-render-error p {
+  margin: 0;
+  font-weight: var(--weight-medium);
+}
+
+.graph-render-error code {
+  max-width: 100%;
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .graph-head {
+    flex-direction: column;
+  }
+
+  .graph-head .btn {
+    width: 100%;
+  }
+
+  .graph-canvas {
+    margin-inline: calc(-1 * var(--space-2));
+    padding: var(--space-3);
+  }
+}
+
+
 /* next_step gets a sunken spotlight panel — the one thing to see. */
 .next-step {
   background: var(--bg-sunken);
@@ -3841,4 +4074,3 @@ a.sub-open {
     color: #000 !important;
   }
 }
-

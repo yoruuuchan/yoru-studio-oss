@@ -12,6 +12,7 @@ import FieldModePage from './FieldModePage';
 import OverviewPage from './OverviewPage';
 import ProjectsPage from './ProjectsPage';
 import ProjectDetailPage from './ProjectDetailPage';
+import ProjectGraphPage from './ProjectGraphPage';
 import SubProjectPage from './SubProjectPage';
 import SchedulePage from './SchedulePage';
 import SettingsPage from './SettingsPage';
@@ -106,7 +107,11 @@ function AppShell({ onLoggedOut }: Props) {
               <SubProjectPage motherId={route.motherId} subId={route.subId} />
             )
           ) : route.motherId !== undefined ? (
-            <ProjectDetailPage motherId={route.motherId} />
+            route.projectView === 'graph' ? (
+              <ProjectGraphPage motherId={route.motherId} />
+            ) : (
+              <ProjectDetailPage motherId={route.motherId} />
+            )
           ) : (
             <ProjectsPage />
           )

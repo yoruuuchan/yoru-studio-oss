@@ -14,6 +14,7 @@ Reading the source is the authoritative answer to "what does it actually do?" �
 
 - **Inbox → Mother project → Sub-project → Platform version**: the full spine of a creative workflow, with a fast-track that lets a good idea skip straight into an active sub-project when you know where it belongs.
 - **Storyboards** with a list view and a board view, drag-to-reorder, per-shot reference images, XLSX export, and a printable version for on-set use.
+- **Project graphs and native Xmind export**: inspect structure or production flow as a locally rendered Mermaid graph, then download the same current project as a `.xmind` file without a cloud account or Markdown intermediary.
 - **Schedule and calendar**: precise times, all-day dates, and fuzzy windows ("this week", "the weekend") coexist in one calendar; overdue is computed, not remembered, so nothing quietly rots.
 - **Reminders and in-site notifications**, deduplicated at the database layer so a restart never fires the same alert twice.
 - **Execution records** for shoots / re-shoots / screen recordings / writing sessions — attach the record to whichever project layer actually matches what you did.

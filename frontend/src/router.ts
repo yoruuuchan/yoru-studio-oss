@@ -5,6 +5,7 @@
 //   #/overview              → { tab: 'overview' }
 //   #/projects              → { tab: 'projects' }
 //   #/projects/3            → { tab: 'projects', motherId: 3 }
+//   #/projects/3/graph      → …plus { projectView: 'graph' }
 //   #/projects/3/subs/7     → { tab: 'projects', motherId: 3, subId: 7 }
 //   #/projects/3/subs/7/field → …plus { fieldMode: true }
 //   #/schedule #/settings — flat, no sub-paths.
@@ -31,6 +32,7 @@ export interface Route {
   tab: TabKey;
   motherId?: number;
   subId?: number;
+  projectView?: 'graph';
   // 现场模式 (PRD 7.2) is a fourth segment on the sub-project path, not a tab:
   // it belongs to one sub-project, and a TabKey of its own would put it in the
   // tab bar.
@@ -70,6 +72,7 @@ function tryParseHash(hash: string): Route | null {
   if (tab !== 'projects') return { tab };
   const motherId = parseId(segments[1]);
   if (motherId === undefined) return { tab };
+  if (segments[2] === 'graph') return { tab, motherId, projectView: 'graph' };
   if (segments[2] !== 'subs') return { tab, motherId };
   const subId = parseId(segments[3]);
   if (subId === undefined) return { tab, motherId };
@@ -113,6 +116,9 @@ export function storyboardPrintHash(subId: number): string {
 function buildHash(route: Route): string {
   if (route.tab !== 'projects' || route.motherId === undefined) {
     return `#/${route.tab}`;
+  }
+  if (route.projectView === 'graph') {
+    return `#/projects/${route.motherId}/graph`;
   }
   if (route.subId === undefined) return `#/projects/${route.motherId}`;
   const sub = `#/projects/${route.motherId}/subs/${route.subId}`;

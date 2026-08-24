@@ -25,6 +25,7 @@ import LinkedText from './LinkedText';
 import LoadErrorRetry from './LoadErrorRetry';
 import Modal, { OptionRow } from './Modal';
 import ProjectScheduleBlock from './ProjectScheduleBlock';
+import ProjectViewTabs from './ProjectViewTabs';
 import {
   changeProjectLifecycle,
   changeSubLifecycle,
@@ -322,6 +323,7 @@ function ProjectDetailPage({ motherId }: Props) {
         <ChevronLeft aria-hidden="true" width={14} height={14} />
         返回项目列表
       </button>
+      <ProjectViewTabs motherId={detail.id} active="details" />
 
       <section className="block">
         <header className="detail-head">
