@@ -4,75 +4,77 @@
 
 Read this in [English](README.md).
 
-Yoru Studio 是一名独立创作者的工作台，把一个想法送完整段创作全程：先扔进收件箱、拉进母项目、拆成子项目（视频 / 图文 / 长文 / 资产交付）、排分镜、去拍摄（网络断了本地队列兜着）、把真实发生的记进执行记录、最后一份复盘收尾。同一个成片按平台版本分发出去，抖音、B 站、小红书图组各是一个"发行版"，不用复制整个项目。
+Yoru Studio 是一个独立创作者的工作台，陪一个想法走完整段创作。想法先扔进收件箱，再拉进母项目，拆成子项目：视频、图文、长文、资产交付。然后排分镜，去现场拍（网断了有本地队列兜着），把真实发生的事记进执行记录，最后写一份复盘收尾。同一个成片按平台版本发出去，抖音、B 站、小红书图组各算一个"发行版"，不用把整个项目复制一遍。
 
-它就是为一个人写的——就是那个创作者，装在她自己的机器上。没有多租户、没有团队席位、没有 SaaS 后端。装下之后，整套系统都在你自己控制的机器上。
+它只为一个人写：创作者本人。装好之后，整套系统都在你自己控制的一台机器上。没有多租户，没有团队席位，也没有 SaaS 后端。
 
-## 里面有什么
+## 它能做什么
 
-代码是"到底做了什么"的最终答案——下面这份清单是地图，不是地形。
+代码才是"它到底做了什么"的最终答案。下面这份清单是地图，不是地形。
 
-- **收件箱 → 母项目 → 子项目 → 平台版本**：一整条创作骨架；有一条快速通道，好想法明确归属时可以直接跳到活跃子项目。
-- **分镜**：清单视图与故事板视图并存、拖拽排序、每个镜头挂参考图、XLSX 导出、以及一份可打印的现场版。
-- **日程与日历**：精确时间、全天日期、模糊时段（"本周""周末"）在同一个日历里共存；逾期是算出来的，不是记下来的——错过就是错过，历史不说谎。
-- **提醒与站内通知**，数据库层面去重，重启不会重复轰炸。
-- **执行记录**：主拍 / 补拍 / 录屏 / 写作 / 排版都能记；挂到实际对应的那一层（母项目或子项目）。
-- **复盘**：轻复盘或完整复盘，所有字段可留空。定义的是结构，不是义务。
-- **附件**：图片上传（带缩略图）、路径引用（比如 `NAS/2026/八月拍摄/`）、外链、文本片段——四种形态一张表管完。删除进 30 天回收站。
-- **现场模式**：手机优先的现场页面。网断了改动进 IndexedDB 队列，联网后自动同步。
-- **全量导出**：JSON + 上传物打成一个包，CLI 或设置页按钮都能触发。
-- **备份**：SQLite 每日在线备份；可选的 restic 脚本走加密异地仓库，附带真跑起来的恢复演练。
-- **MCP 通道**：给 AI agent（Claude / ChatGPT / Codex 等）用——见下面单独一节。
+- **收件箱 → 母项目 → 子项目 → 平台版本**：一整条创作主线。好想法已经知道该归哪时，可以走快速通道，直接跳进一个进行中的子项目。
+- **分镜**：清单视图和故事板视图都有。能拖拽排序，每个镜头能挂参考图，能导出 XLSX，还有一份可以打印带去现场的版本。
+- **日程与日历**：精确时间、全天日期、模糊时段（"本周""周末"）放在同一个日历里。逾期是算出来的，不是靠记的。错过就是错过，历史不说谎。
+- **提醒与站内通知**：在数据库层去重，重启也不会重复轰炸。
+- **执行记录**：主拍、补拍、录屏、写作、排版都能记，挂到实际对应的那一层（母项目或子项目）。
+- **复盘**：轻复盘或完整复盘都行，所有字段都能留空。
+- **附件**有四种形态，一张表管完：上传图片（带缩略图）、路径引用（比如 `NAS/2026/八月拍摄/`）、外链、文本片段。删掉的文件进回收站，留 30 天。
+- **现场模式**：手机优先的现场页面。网断了，改动先存进 IndexedDB 队列，联网后自动同步。
+- **全量导出**：JSON 加上传文件打成一个包。CLI 和设置页按钮都能触发。
+- **备份**：SQLite 每日在线备份。可选的 restic 脚本把加密副本放到异地仓库，还附带真跑起来的恢复演练。
+- **MCP 通道**：给 AI agent（Claude / ChatGPT / Codex 等）用，见[用 MCP 接入 AI agent](#用-mcp-接入-ai-agent)。
 
-## 设计立场
+## 设计取舍
 
-- **单用户、单账号。** 数据模型带着 workspace 列，为将来多用户版本留了地基；但当前代码里默认就是一个人。
-- **不依赖任何外部服务。** SQLite 落盘、文件落盘。没有 Redis、没有消息队列、没有第三方登录。一台 5 美元/月的 VPS 跑得动。
-- **占用小。** 目标是 app 512 MiB / scheduler 256 MiB / 反代 sidecar 128 MiB（可选）。2 GiB 内存的机器够用。
-- **服务器不构建前端。** Vite 产物本地或 CI 构建，直接投产。生产机器上永远不需要装 Node。
-- **内容优先于仪式感。** 复盘表单没有一个必填字段——结构是提醒你要想的，不是拦你保存的。
+- 单用户、单账号。数据模型里带着 workspace 列，给将来的多用户版本留了地基，不用重建表结构。但现在的代码默认就只有一个人。
+- 不依赖任何外部服务。SQLite 落盘，文件落盘。没有 Redis，没有消息队列，没有第三方登录。一台 5 美元/月的 VPS 就跑得动。
+- 占用小。目标是 app 512 MiB、scheduler 256 MiB、反代 sidecar 128 MiB（可选）。2 GiB 内存的机器够用。
+- 服务器不构建前端。Vite 产物在本地或 CI 里构建好，直接上线。生产机器上永远不需要装 Node。
+- 内容优先于仪式感。复盘表单一个必填字段都没有：结构是提醒你该想什么的，不是拦着你不让保存的。
 
 ## 技术栈
 
-- **后端**：Python 3.12、FastAPI、SQLite；依赖用 `uv` 管理。
-- **前端**：React 19 + TypeScript，Vite 打包。
-- **部署**：Docker Compose（单机）。反代和 TLS 你自己挑——Cloudflare Tunnel、Caddy、Nginx、Tailscale Funnel，或只想本地用就 SSH `-L 8000` 也行。
-- **测试**：后端 pytest，前端 vitest。
+- 后端：Python 3.12、FastAPI、SQLite，依赖用 `uv` 管理。
+- 前端：React 19 + TypeScript，Vite 打包。
+- 部署：Docker Compose（单机）。反代和 TLS 你自己挑，可选方案见 [Docker Compose](#docker-compose) 一节。
+- 测试：后端 pytest，前端 vitest。
 
-## MCP 通道：给 AI agent 直连
+## 用 MCP 接入 AI agent
 
-Yoru Studio 提供了 MCP（Model Context Protocol）server，让支持 MCP 的 agent——Claude Desktop、ChatGPT desktop、Codex CLI、Claude Code 等等——可以直接读你的执行台、往里追加内容，不再需要你手动复制粘贴。
+Yoru Studio 自带一个 MCP（Model Context Protocol）server。支持 MCP 的 agent，比如 Claude Desktop、ChatGPT desktop、Codex CLI、Claude Code，可以直接读你的执行台，也能往里追加内容，不用你再手动复制粘贴。
 
-**总共 8 个工具，所有写工具都是追加型、幂等：**
+一共 8 个工具。写工具全部只追加、全部幂等。
 
 读工具（5 个）：
-- `list_projects` — 母项目清单与计数。
-- `get_project` — 单个母项目的完整详情，含子项目列表。
-- `get_sub_project` — 单个子项目详情，含分镜 / 执行记录 / 复盘。
-- `get_schedule` — 近期日程（14 或 30 天窗口）、全部逾期、近端模糊事件。
-- `get_inbox` — 收件箱条目（pending 或 discarded）。
 
-写工具（3 个，全部追加型、全部幂等）：
-- `capture_inspiration` — 灵感投递到收件箱。
-- `append_storyboard_shots` — 原子批量追加分镜到某个视频子项目。
-- `append_execution_record` — 追加一条执行记录（拍摄 / 写作 / 测试）。
+- `list_projects`：母项目清单和计数。
+- `get_project`：单个母项目的完整详情，含子项目列表。
+- `get_sub_project`：单个子项目详情，含分镜、执行记录、复盘。
+- `get_schedule`：近期日程（14 或 30 天窗口）、全部逾期、近期的模糊事件。
+- `get_inbox`：收件箱条目（pending 或 discarded）。
 
-每个写工具都要 `idempotency_key`。同 key 同 payload 重投返回首次结果；同 key 不同 payload 报冲突。agent 无论如何都不能悄悄覆盖你已有的东西。
+写工具（3 个，全部只追加、全部幂等）：
 
-**同一个 `/mcp` 端点后面挂两条鉴权路径**：
+- `capture_inspiration`：把灵感投进收件箱。
+- `append_storyboard_shots`：往某个视频子项目原子地批量追加分镜。
+- `append_execution_record`：追加一条执行记录（拍摄、写作、测试）。
 
-- **静态 Bearer token**，给个人 / 单 agent 场景。你自己生成一串长随机字符，把它的 `sha256` 塞进环境变量，把原 token 交给 agent。
-- **OAuth 2.0（PKCE + Dynamic Client Registration）**，给期望 OAuth 的连接器用（目前 ChatGPT 的连接器必须走这条）。
+每个写工具都要带 `idempotency_key`。同一个 key、同样的内容重投，返回第一次的结果；同一个 key 换了内容，直接报冲突。agent 无论怎么操作，都不能悄悄覆盖你已有的东西。
 
-两条可以共存。两条都可选——都不配置的话 `/mcp` 路由根本不挂载。
+同一个 `/mcp` 端点后面有两条鉴权路径：
 
-## 快速开始
+- 静态 Bearer token，适合个人或单个 agent。你自己生成一串长随机字符，把它的 `sha256` 放进环境变量，原 token 交给 agent。生成方法见[生成 token 和 hash](#生成-token-和-hash)。
+- OAuth 2.0（PKCE + Dynamic Client Registration），给需要 OAuth 的连接器用。目前 ChatGPT 的连接器必须走这条。
 
-两条路：从源码跑（开发、或者你想自己管 Python）；或者用 Docker Compose（单机稳定安装）。
+两条可以同时开。两条也都是可选的：都不配置的话，`/mcp` 路由根本不挂载。
 
-### 从源码
+## 安装和运行
 
-需要 Python 3.12 与 [`uv`](https://docs.astral.sh/uv/)；前端需要 Node 20+。
+两种跑法。从源码跑，适合开发，或者你想自己管 Python。用 Docker Compose，适合单机稳定安装。
+
+### 从源码跑
+
+需要 Python 3.12 和 [`uv`](https://docs.astral.sh/uv/)；前端还要 Node 20+。
 
 ```bash
 # 1. 安装 Python 依赖、建 venv
@@ -90,7 +92,7 @@ npm install
 npm run dev        # http://localhost:5173，会代理到 API
 ```
 
-本地模式绑在 loopback、跳过鉴权，方便开发。想在本机试鉴权流程，看下面的"开启远端模式"。
+本地模式只绑本机回环地址（loopback），跳过鉴权，方便开发。想在本机试鉴权流程，看下面的[开启远端模式](#开启远端模式)。
 
 其他 CLI 命令：
 
@@ -111,18 +113,22 @@ cd frontend && npm test            # 前端
 
 ### Docker Compose
 
-仓库里的 `docker-compose.yml` 定义了三个服务：`app`（FastAPI + 打好的 SPA）、`scheduler`（60 秒 tick，跑备份 / 提醒 / 保留策略）、`cloudflared`（反代 sidecar 的参考实现——按你的实际情况换）。
+仓库里的 `docker-compose.yml` 定义了三个服务：
 
-反代 / TLS 明确不在应用范围内：你自己挑。合理选择包括：
+- `app`：FastAPI 加打好的前端（SPA）。
+- `scheduler`：每 60 秒跑一轮，负责备份、提醒和保留策略。
+- `cloudflared`：反代 sidecar 的参考实现，按你的实际情况换掉。
 
-- **Cloudflare Tunnel**（`docker-compose.yml` 里就是这一版参考，配套 `scripts/provision-cloudflare-tunnel.py`）。
-- **Caddy** 或 **Nginx** 作为宿主机反代、自己签 TLS 证书。
-- **Tailscale Funnel** 走私网优先。
-- 只想自己用的话 SSH `-L 8000` 直接转发也行。
+反代和 TLS 故意不归应用管，你自己挑。合理的选择有：
 
-用 Cloudflare Tunnel 就保留或改写 `cloudflared` 服务；换别的反代就把 `cloudflared` 从 compose 里删掉，`.env.production` 里的 `STUDIO_TRUSTED_PROXY_IPS` 改成你自己反代的 IP，让审计日志里的客户端 IP 正确。
+- Cloudflare Tunnel：`docker-compose.yml` 里的 `cloudflared` 就是这一版参考，配套脚本是 `scripts/provision-cloudflare-tunnel.py`。
+- Caddy 或 Nginx：作为宿主机反代，自己签 TLS 证书。
+- Tailscale Funnel：私网优先。
+- 只想自己用的话，SSH `-L 8000` 直接转发也行。
 
-部署步骤（Docker 主机准备好之后）：
+用 Cloudflare Tunnel 就保留或改写 `cloudflared` 服务。换别的反代，就把 `cloudflared` 从 compose 里删掉，再把 `.env.production` 里的 `STUDIO_TRUSTED_PROXY_IPS` 改成你自己反代的 IP，这样审计日志里记下的才是真实的客户端 IP。
+
+Docker 主机准备好之后，按这几步部署：
 
 ```bash
 # 1. 本地构建前端——服务器上永远不构建
@@ -142,25 +148,25 @@ docker compose --env-file .env.production build
 docker compose --env-file .env.production up -d
 ```
 
-`docs/deploy.md` 里有更详细的部署走查，包括参考布局、`scripts/` 下的备份自动化脚本，以及部署与备份任务共享的操作锁。
+更详细的部署说明在 [`docs/deploy.md`](docs/deploy.md)，包括参考布局、`scripts/` 下的备份自动化脚本，以及部署和备份任务共用的操作锁。
 
 ### 开启远端模式
 
-远端模式（remote）是把它从"本地无鉴权 dev"切成"反代后有会话 cookie 的公网 URL"。至少要设：
+远端模式（remote）把它从"本地开发、不鉴权"切成"挂在反代后面、用会话 cookie 登录的公网地址"。至少要设这几项：
 
 - `STUDIO_MODE=remote`
-- `STUDIO_SESSION_SECRET` — 随机串，至少 32 字符。
-- `STUDIO_AUTH_PASSWORD_HASH` — `uv run studio hash-password` 的输出。
-- `STUDIO_ALLOWED_HOSTS` — 应用会响应的确切域名（不能有通配符；带 `*` 会拒绝启动）。
-- `STUDIO_TRUSTED_PROXY_IPS` — 前面有反代的话，反代跟应用之间的 IP。
+- `STUDIO_SESSION_SECRET`：随机字符串，至少 32 个字符。
+- `STUDIO_AUTH_PASSWORD_HASH`：`uv run studio hash-password` 的输出。
+- `STUDIO_ALLOWED_HOSTS`：应用会响应的确切域名。不能用通配符，写 `*` 会拒绝启动。
+- `STUDIO_TRUSTED_PROXY_IPS`：前面有反代的话，填反代连应用时用的 IP。
 
-任何一个必填秘密缺失、或者 `allowed_hosts` 为空，remote 模式启动会失败——这是故意的。不存在"悄悄公网裸奔"的配置。
+remote 模式下，任何一个必填的密钥缺失，或者 `allowed_hosts` 为空，应用都会拒绝启动。这是故意的：不存在"悄悄公网裸奔"的配置。
 
-## 配置说明
+## 配置
 
-大多数值走环境变量（这样对 Docker 友好）。一部分也可以放 TOML 文件、用 `--config` 或 `STUDIO_CONFIG` 加载——形状看 `config/config.example.toml`。
+大多数配置走环境变量，这样对 Docker 友好。一部分也可以写进 TOML 文件，用 `--config` 或 `STUDIO_CONFIG` 加载，格式看 [`config/config.example.toml`](config/config.example.toml)。
 
-秘密**只走环境变量**：TOML 配置里永远读不到，这样部署包里带着 TOML 也不会泄密。
+密钥**只走环境变量**，程序永远不从 TOML 里读它们。所以部署包里带着 TOML 文件，也不会泄密。
 
 | 变量 | 用途 | 默认值 |
 |---|---|---|
@@ -187,9 +193,9 @@ docker compose --env-file .env.production up -d
 | `STUDIO_MCP_OAUTH_REFRESH_TOKEN_TTL_SECONDS` | OAuth refresh token 生命周期 | `2592000`（30 天） |
 | `STUDIO_MCP_OAUTH_CODE_TTL_SECONDS` | OAuth authorization code 生命周期 | `300` |
 
-### 生成 hash token
+### 生成 token 和 hash
 
-投递接口与 MCP 静态 Bearer 通道存的都是 `sha256(token)`——从不存 token 本身，所以 `.env.production` 泄漏也无法重放。
+投递接口和 MCP 静态 Bearer 通道存的都是 `sha256(token)`，从不存 token 本身。所以就算 `.env.production` 泄漏，也拿不到能重放的东西。
 
 ```bash
 # 生成 token 和它的 hash。token 交给需要的调用方（你的外部投递源、你的 MCP 客户端），
@@ -199,35 +205,37 @@ printf %s "$TOKEN" | sha256sum | cut -d' ' -f1   # → STUDIO_RADAR_TOKEN_HASH /
 echo "$TOKEN"                                     # → 只交给调用方，不进任何日志
 ```
 
-## 外部信息源接入：把你自己的 feed 交给收件箱
+## 从外部往收件箱投递
 
-有一个 HTTP 端点是设计来收外部投递的——RSS 抓取器、话题雷达、定时抓取脚本，任何替你摄取内容的东西。端点是通用的：你带来上游、接到这里，条目落进收件箱、由你决定要不要用。
+有一个 HTTP 端点专门接收外部投递：RSS 抓取器、话题雷达、定时抓取脚本，任何替你收集内容的工具都行。你自己准备上游，接到这里，条目就落进收件箱，由你决定要不要用。
 
-**端点**：`POST /api/inbox`
+代码里管这条通道叫 "radar"，因为它最初接的就是某个外部内容雷达。但端点本身是通用的，任何会说 HTTP 的投递源都能接上。
 
-**鉴权**：`Authorization: Bearer <token>`。服务器对 `sha256(token)` 与 `STUDIO_RADAR_TOKEN_HASH` 做常数时间比较。这个环境变量没设的话，所有带 Bearer 的调用都返回 401——投递通道完全关闭。
+端点：`POST /api/inbox`
 
-这条路径不校验 CSRF：CSRF cookie 防的是浏览器会话被第三方页面重放，调用方自己带 Bearer header 时不存在这个威胁。
+鉴权：`Authorization: Bearer <token>`。服务器对 `sha256(token)` 和 `STUDIO_RADAR_TOKEN_HASH` 做常数时间比较。这个环境变量没设的话，所有带 Bearer 的调用都返回 401，投递通道完全关闭。
 
-**请求体（JSON）**：
+这条路径不校验 CSRF。CSRF cookie 防的是浏览器会话被第三方页面重放；调用方自己带 Bearer header 时，不存在这个威胁。
+
+请求体（JSON）：
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
 | `title` | string，必填，≤500 字符 | 收件箱条目标题。空 / 缺失 → `400`。 |
 | `first_reaction` | string，可选 | 你的一句话第一反应。 |
-| `links` | string，可选 | 自由文本——粘贴 URL 也可以。 |
-| `radar_topic_id` | string，可选，≤500 字符 | 你的 feeder 对这个 topic 的 ID。次强去重键。 |
+| `links` | string，可选 | 自由文本，粘贴 URL 也可以。 |
+| `radar_topic_id` | string，可选，≤500 字符 | 你的投递源给这个话题的 ID。次强去重键。 |
 | `canonical_url` | string，可选，≤2000 字符 | 内容的规范 URL。第三强去重键。 |
 | `idempotency_key` | string，可选，≤500 字符 | 单次投递的唯一 key。最强去重键。 |
 
-**去重优先级**：`idempotency_key` > `radar_topic_id` > `canonical_url`。重复投递时服务器返回已经存在那条，不会新建第二条——即便那条已经被丢弃或转化了。重投不能推翻你的裁决。
+去重优先级：`idempotency_key` > `radar_topic_id` > `canonical_url`。重复投递时，服务器返回已经存在的那条，不会新建第二条，即便那条已经被丢弃或转化了。重投不能推翻你已经做过的决定。
 
-**响应**：
+响应：
 
-- `201 Created` — 新建了一条。
-- `200 OK` — 重投命中已有条目（无论现状——包括 discarded / converted）。返回体形状相同。
-- `400 Bad Request` — `title` 缺失或非法。
-- `401 Unauthorized` — Bearer token 错、缺、或者投递通道未配置。
+- `201 Created`：新建了一条。
+- `200 OK`：重投命中了已有条目（不管它现在是什么状态，包括 discarded / converted）。返回体结构相同。
+- `400 Bad Request`：`title` 缺失或不合法。
+- `401 Unauthorized`：Bearer token 错误或缺失，或者投递通道没配置。
 
 响应体：
 
@@ -245,7 +253,7 @@ echo "$TOKEN"                                     # → 只交给调用方，不
 }
 ```
 
-**curl 示例**：
+curl 示例：
 
 ```bash
 curl -X POST https://studio.example.com/api/inbox \
@@ -260,34 +268,32 @@ curl -X POST https://studio.example.com/api/inbox \
   }'
 ```
 
-代码里这条通道的昵称是 "radar"，因为它最初接的就是某个外部内容雷达；但端点本身是通用的，任何会说 HTTP 的 feeder 都能对上。
-
-## License
+## 许可证
 
 Copyright (C) 2026 yoruuuchan.
 
 Yoru Studio 采用 **GNU Affero General Public License, version 3, only**（AGPL-3.0-only）。`LICENSE` 是许可证原文。
 
-一句话解释：你可以自由自托管、使用、修改这些代码来做你自己的创作；但如果你把修改过的版本作为网络服务提供给别人用，你必须把你修改的那份也开源出来。这正是 AGPL 想要的——它的"网络使用"条款（§13）让开源义务在"运行时"就触发，不用等到"分发时"。
+大意是：你可以自由地自托管、使用、修改这些代码，做你自己的创作。但如果你把修改过的版本作为网络服务提供给别人用，就必须把你修改的那份也开源出来。这正是 AGPL 想要的：它的"网络使用"条款（§13）让开源义务在"运行时"就触发，不用等到"分发时"。
 
-## 期待管理
+## 先说在前面
 
-这是个人项目。它存在，是因为一个创作者需要它、然后决定把它分享出来。
+这是个人项目。它存在，是因为一个创作者需要它，然后决定把它分享出来。
 
-- **不是产品。** 没有对外承诺的路线图、没有支持 SLA、下一版可能破坏你现在的部署。
-- **按作者自己的节奏维护。** issue 和 PR 欢迎，但回复随缘。
-- **要你自己托管。** 没有官方托管版，没这个计划。
-- **数据在你自己的机器上。** 不打回家、不发第三方。这是自托管的意义；也是你丢了数据没人能救你的原因——记得做备份。
+- 它不是产品。没有对外承诺的路线图，没有支持 SLA，下一版也可能破坏你现在的部署。
+- 按作者自己的节奏维护。欢迎提 issue 和 PR，但回复随缘。
+- 要你自己托管。没有官方托管版，也没这个计划。
+- 数据在你自己的机器上。不往外回传，不发给第三方。这是自托管的意义，也是你丢了数据没人能救你的原因。记得做备份。
 
-以上任何一条读起来像"不适合我"，那就是最诚实的信号——请去找别的，没有芥蒂。
+以上任何一条让你觉得"不适合我"，那就是最诚实的信号。请去找别的，没有芥蒂。
 
 ## 参与贡献
 
-欢迎 bug 报告。请附能在干净仓库里复现问题的细节。
+欢迎报 bug。请附上足够的细节，让问题能在干净的仓库里复现。
 
-功能请求：这个项目故意小，只在真实使用暴露出需要时才加功能。"我想要试着用，卡在了这里"比"这是个不错的功能"落地几率高得多。
+功能请求：这个项目故意做得小，只在真实使用暴露出需要时才加功能。"我想要试着用，卡在了这里"比"这是个不错的功能"被采纳的几率高得多。
 
-Pull request：一个文件的 bug 修复以上，请先开 issue 对齐方向。AGPL-3.0-only 的意思是贡献必须与之兼容——提交 PR 即表示你同意贡献物按同一 license 授权。
+Pull request：比单文件 bug 修复更大的改动，请先开 issue 对齐方向。本项目是 AGPL-3.0-only，贡献必须与之兼容。提交 PR 即表示你同意你的贡献按同一 license 授权。
 
 ## 署名
 
