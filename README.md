@@ -8,6 +8,10 @@ Yoru Studio is one person's workspace for turning ideas into finished creative w
 
 It's written for one person, the creator. Install it and the whole system lives on one machine you control. No multi-tenant story, no team seats, no SaaS backend.
 
+![Schedule page: a month calendar with shoots, deadlines and a review, fuzzy items like "the weekend", and the next 14 days on the right](docs/images/schedule.png)
+
+<sub>Screenshots use demo data.</sub>
+
 ## What it does
 
 The source is the final word on what it actually does. This list is a map, not the territory.
@@ -23,6 +27,8 @@ The source is the final word on what it actually does. This list is a map, not t
 - **Full export**: a JSON + uploads bundle for takeout. Run it from the CLI or the settings page.
 - **Backups**: scheduled online SQLite backups, plus optional restic scripts for encrypted off-site copies, with a real restore-drill runner.
 - **MCP channel** for AI agents (Claude, ChatGPT, Codex, …). See [Connect AI agents over MCP](#connect-ai-agents-over-mcp).
+
+![A video sub-project: lifecycle buttons, the checklist, and a five-shot storyboard with shot size, camera movement and status](docs/images/storyboard.png)
 
 ## Design choices
 
