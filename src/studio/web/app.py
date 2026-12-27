@@ -5,7 +5,12 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.responses import (
+    FileResponse,
+    HTMLResponse,
+    JSONResponse,
+    PlainTextResponse,
+)
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -232,6 +237,13 @@ def create_app(settings: AppSettings) -> FastAPI:
     @app.get("/health")
     def health():
         return {"status": "ok", "version": __version__}
+
+    @app.get("/robots.txt", include_in_schema=False)
+    def robots_txt() -> PlainTextResponse:
+        return PlainTextResponse(
+            "User-agent: *\nDisallow: /\n",
+            media_type="text/plain",
+        )
 
     @app.get("/api/auth/login-csrf")
     def login_csrf():

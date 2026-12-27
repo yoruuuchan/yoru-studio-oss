@@ -13,6 +13,8 @@ from __future__ import annotations
 import asyncio
 import base64
 import hashlib
+import html
+import re
 import secrets
 import threading
 import time
@@ -193,6 +195,45 @@ def _register_client(
     return {"status": resp.status_code, "body": resp.json()}
 
 
+def _extract_csrf_token(html_text: str) -> str:
+    match = re.search(
+        r'<input[^>]+name="csrf"[^>]+value="([^"]+)"', html_text
+    )
+    assert match is not None, "missing hidden csrf input in authorize form"
+    return html.unescape(match.group(1))
+
+
+def _authorize_get(
+    base_url: str,
+    *,
+    client_id: str,
+    redirect_uri: str,
+    code_challenge: str,
+    state: str = "s-tate",
+    scope: str | None = None,
+    resource: str | None = None,
+    include_redirect_uri: bool = True,
+) -> httpx2.Response:
+    params: dict[str, str] = {
+        "response_type": "code",
+        "client_id": client_id,
+        "code_challenge": code_challenge,
+        "code_challenge_method": "S256",
+        "state": state,
+    }
+    if include_redirect_uri:
+        params["redirect_uri"] = redirect_uri
+    if scope is not None:
+        params["scope"] = scope
+    if resource is not None:
+        params["resource"] = resource
+    return httpx2.get(
+        f"{base_url}/authorize",
+        params=params,
+        timeout=10.0,
+    )
+
+
 def _authorize_post(
     base_url: str,
     *,
@@ -204,7 +245,24 @@ def _authorize_post(
     scope: str | None = None,
     resource: str | None = None,
     include_redirect_uri: bool = True,
+    include_csrf: bool = True,
+    include_csrf_cookie: bool = True,
+    csrf_override: str | None = None,
 ) -> httpx2.Response:
+    get_resp = _authorize_get(
+        base_url,
+        client_id=client_id,
+        redirect_uri=redirect_uri,
+        code_challenge=code_challenge,
+        state=state,
+        scope=scope,
+        resource=resource,
+        include_redirect_uri=include_redirect_uri,
+    )
+    assert get_resp.status_code == 200, get_resp.text
+    csrf_token = _extract_csrf_token(get_resp.text)
+    cookies = dict(get_resp.cookies) if include_csrf_cookie else {}
+
     data: dict[str, str] = {
         "response_type": "code",
         "client_id": client_id,
@@ -219,9 +277,12 @@ def _authorize_post(
         data["scope"] = scope
     if resource is not None:
         data["resource"] = resource
+    if include_csrf:
+        data["csrf"] = csrf_override if csrf_override is not None else csrf_token
     return httpx2.post(
         f"{base_url}/authorize",
         data=data,
+        cookies=cookies,
         follow_redirects=False,
         timeout=10.0,
     )
@@ -613,6 +674,179 @@ def test_authorize_post_correct_password_returns_302_with_code(oauth_env) -> Non
     assert code.startswith(AUTHORIZATION_CODE_PREFIX)
     # No login-failed event when we succeed.
     assert _security_events(app, "mcp_oauth_login_failed") == []
+    with app.state.database.connect() as connection:
+        rows = connection.execute(
+            "SELECT success FROM login_attempts ORDER BY id"
+        ).fetchall()
+    assert [row["success"] for row in rows] == [1]
+
+
+def test_authorize_get_sets_csrf_cookie_and_hidden_field(oauth_env) -> None:
+    base_url, _ = oauth_env
+    client = _register_client(base_url)["body"]
+    _, challenge = _pkce_pair()
+    resp = _authorize_get(
+        base_url,
+        client_id=client["client_id"],
+        redirect_uri="http://localhost:8765/callback",
+        code_challenge=challenge,
+    )
+    assert resp.status_code == 200
+    assert _extract_csrf_token(resp.text)
+    set_cookie = resp.headers.get("set-cookie", "")
+    assert "studio_oauth_csrf=" in set_cookie
+    assert "httponly" in set_cookie.lower()
+    assert "samesite=lax" in set_cookie.lower()
+    assert "secure" in set_cookie.lower()
+    assert "path=/authorize" in set_cookie.lower()
+
+
+def test_authorize_post_missing_or_invalid_csrf_returns_403(oauth_env) -> None:
+    base_url, _ = oauth_env
+    client = _register_client(base_url)["body"]
+    _, challenge = _pkce_pair()
+    redirect_uri = "http://localhost:8765/callback"
+
+    missing_field = _authorize_post(
+        base_url,
+        client_id=client["client_id"],
+        redirect_uri=redirect_uri,
+        code_challenge=challenge,
+        password=PASSWORD,
+        include_csrf=False,
+    )
+    assert missing_field.status_code == 403
+
+    missing_cookie = _authorize_post(
+        base_url,
+        client_id=client["client_id"],
+        redirect_uri=redirect_uri,
+        code_challenge=challenge,
+        password=PASSWORD,
+        include_csrf_cookie=False,
+    )
+    assert missing_cookie.status_code == 403
+
+    mismatched = _authorize_post(
+        base_url,
+        client_id=client["client_id"],
+        redirect_uri=redirect_uri,
+        code_challenge=challenge,
+        password=PASSWORD,
+        csrf_override="forged-csrf-token",
+    )
+    assert mismatched.status_code == 403
+
+
+def test_authorize_post_retry_after_wrong_password_succeeds(oauth_env) -> None:
+    base_url, _ = oauth_env
+    client = _register_client(base_url)["body"]
+    _, challenge = _pkce_pair()
+    redirect_uri = "http://localhost:8765/callback"
+
+    wrong = _authorize_post(
+        base_url,
+        client_id=client["client_id"],
+        redirect_uri=redirect_uri,
+        code_challenge=challenge,
+        password="wrong password wrong",
+        state="retry-state",
+    )
+    assert wrong.status_code == 401
+    retry_csrf = _extract_csrf_token(wrong.text)
+    retry_cookies = dict(wrong.cookies)
+    assert "studio_oauth_csrf" in retry_cookies
+
+    retry = httpx2.post(
+        f"{base_url}/authorize",
+        data={
+            "response_type": "code",
+            "client_id": client["client_id"],
+            "redirect_uri": redirect_uri,
+            "code_challenge": challenge,
+            "code_challenge_method": "S256",
+            "state": "retry-state",
+            "password": PASSWORD,
+            "csrf": retry_csrf,
+        },
+        cookies=retry_cookies,
+        follow_redirects=False,
+        timeout=10.0,
+    )
+    code, state = _code_from_redirect(retry)
+    assert state == "retry-state"
+    assert code.startswith(AUTHORIZATION_CODE_PREFIX)
+
+
+def test_authorize_post_rate_limit_lockout_429(oauth_env) -> None:
+    base_url, app = oauth_env
+    client = _register_client(base_url)["body"]
+    _, challenge = _pkce_pair()
+    redirect_uri = "http://localhost:8765/callback"
+
+    # conftest sets login_max_attempts=3
+    for _ in range(3):
+        resp = _authorize_post(
+            base_url,
+            client_id=client["client_id"],
+            redirect_uri=redirect_uri,
+            code_challenge=challenge,
+            password="wrong password wrong",
+        )
+        assert resp.status_code == 401
+
+    locked_wrong = _authorize_post(
+        base_url,
+        client_id=client["client_id"],
+        redirect_uri=redirect_uri,
+        code_challenge=challenge,
+        password="wrong password wrong",
+    )
+    assert locked_wrong.status_code == 429
+
+    # Even the correct password must be refused while locked out.
+    locked_right = _authorize_post(
+        base_url,
+        client_id=client["client_id"],
+        redirect_uri=redirect_uri,
+        code_challenge=challenge,
+        password=PASSWORD,
+    )
+    assert locked_right.status_code == 429
+
+    with app.state.database.connect() as connection:
+        attempts = connection.execute(
+            "SELECT COUNT(*) FROM login_attempts"
+        ).fetchone()[0]
+    assert attempts == 3
+
+
+def test_authorize_post_lockout_shared_with_web_login(oauth_env) -> None:
+    base_url, _ = oauth_env
+    client = _register_client(base_url)["body"]
+    _, challenge = _pkce_pair()
+    redirect_uri = "http://localhost:8765/callback"
+
+    for _ in range(3):
+        resp = _authorize_post(
+            base_url,
+            client_id=client["client_id"],
+            redirect_uri=redirect_uri,
+            code_challenge=challenge,
+            password="wrong password wrong",
+        )
+        assert resp.status_code == 401
+
+    # Web login from the same IP must also be locked out (429).
+    csrf_resp = httpx2.get(f"{base_url}/api/auth/login-csrf", timeout=10.0)
+    assert csrf_resp.status_code == 200
+    web_login = httpx2.post(
+        f"{base_url}/api/auth/login",
+        json={"password": PASSWORD, "csrf": csrf_resp.json()["csrf"]},
+        cookies=dict(csrf_resp.cookies),
+        timeout=10.0,
+    )
+    assert web_login.status_code == 429
 
 
 # ---------------------------------------------------------------------------

@@ -50,6 +50,7 @@ from studio.oauth import StudioOAuthProvider
 # resource URL's path, so this constant needs to match the path we mount the
 # MCP transport at (studio.web.app registers it as Route("/mcp", ...)).
 MCP_RESOURCE_PATH = "/mcp"
+OAUTH_CSRF_COOKIE = "studio_oauth_csrf"
 
 
 def _build_authorize_csp(allowed_redirect_hosts: tuple[str, ...]) -> str:
@@ -126,26 +127,69 @@ class _AuthorizeHandler:
         validated = await self._validate_params(params)
         if isinstance(validated, Response):
             return validated
-        return _render_form(validated, error=None)
+        return self._render_with_csrf(validated, error=None)
+
+    def _render_with_csrf(
+        self, validated: _ValidatedAuthorize, *, error: str | None
+    ) -> HTMLResponse:
+        csrf_token, csrf_signed = self.security.issue_login_csrf()
+        response = _render_form(
+            validated, error=error, csrf_token=csrf_token
+        )
+        response.set_cookie(
+            OAUTH_CSRF_COOKIE,
+            csrf_signed,
+            max_age=600,
+            httponly=True,
+            secure=self.security.enabled,
+            samesite="lax",
+            path=AUTHORIZATION_PATH,
+        )
+        return response
 
     async def _handle_post(self, request: Request) -> Response:
         form = await request.form()
+        csrf_token = form.get("csrf")
+        if not isinstance(
+            csrf_token, str
+        ) or not self.security.validate_login_csrf(
+            csrf_token, request.cookies.get(OAUTH_CSRF_COOKIE)
+        ):
+            return _render_error_page(
+                status_code=403,
+                title="安全校验失败",
+                message="授权请求已过期或 CSRF 校验无效，请返回并重新发起授权。",
+            )
         validated = await self._validate_params(form)
         if isinstance(validated, Response):
             return validated
+        attempt_id = self.security.claim_login_attempt(request)
+        if attempt_id is None:
+            return _render_error_page(
+                status_code=429,
+                title="尝试次数过多",
+                message="登录尝试次数过多，请稍后再试。",
+            )
         password = form.get("password")
         if not isinstance(password, str) or not password:
+            self.security.complete_login_attempt(
+                request, attempt_id, success=False
+            )
             self.security.record_mcp_oauth_failure(
                 request, MCP_OAUTH_LOGIN_FAILED_EVENT, "missing_password"
             )
-            return _render_form(validated, error="密码不能为空。")
-        if not self.security.authenticate_password(password):
+            return self._render_with_csrf(validated, error="密码不能为空。")
+        authenticated = self.security.authenticate_password(password)
+        self.security.complete_login_attempt(
+            request, attempt_id, success=authenticated
+        )
+        if not authenticated:
             self.security.record_mcp_oauth_failure(
                 request, MCP_OAUTH_LOGIN_FAILED_EVENT, "password_mismatch"
             )
             # Same HTML the browser saw; devspace precedent — errors always
             # come back on the same form so the user just retypes.
-            return _render_form(validated, error="密码错误，请重试。")
+            return self._render_with_csrf(validated, error="密码错误，请重试。")
 
         code = self.provider.issue_authorization_code(
             client_id=validated.client_id,
@@ -161,11 +205,13 @@ class _AuthorizeHandler:
         redirect_target = _append_query(
             str(validated.redirect_uri), redirect_query
         )
-        return RedirectResponse(
+        response = RedirectResponse(
             url=redirect_target,
             status_code=302,
             headers={"Cache-Control": "no-store"},
         )
+        response.delete_cookie(OAUTH_CSRF_COOKIE, path=AUTHORIZATION_PATH)
+        return response
 
     async def _validate_params(
         self, params: QueryParams | FormData
@@ -302,6 +348,7 @@ _FORM_TEMPLATE = """\
 <html lang="zh">
 <head>
   <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
   <title>Studio · 授权 MCP 客户端</title>
   <style>
     body {{ font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -345,7 +392,51 @@ _FORM_TEMPLATE = """\
 """
 
 
-def _render_form(v: _ValidatedAuthorize, *, error: str | None) -> HTMLResponse:
+_ERROR_PAGE_TEMPLATE = """\
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Studio · {title}</title>
+  <style>
+    body {{ font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+           background: #0f172a; color: #e2e8f0; margin: 0; padding: 0; }}
+    .card {{ max-width: 440px; margin: 80px auto; padding: 32px;
+             background: #1e293b; border-radius: 10px;
+             box-shadow: 0 10px 30px rgba(0,0,0,0.35); }}
+    h1 {{ margin: 0 0 12px; font-size: 20px; }}
+    .error {{ background: #7f1d1d; color: #fecaca; padding: 10px 12px;
+             border-radius: 6px; margin-top: 16px; font-size: 14px; }}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Studio · {title}</h1>
+    <div class="error">{message}</div>
+  </div>
+</body>
+</html>
+"""
+
+
+def _render_error_page(
+    *, status_code: int, title: str, message: str
+) -> HTMLResponse:
+    body = _ERROR_PAGE_TEMPLATE.format(
+        title=html.escape(title),
+        message=html.escape(message),
+    )
+    return HTMLResponse(
+        body,
+        status_code=status_code,
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+def _render_form(
+    v: _ValidatedAuthorize, *, error: str | None, csrf_token: str
+) -> HTMLResponse:
     hidden_fields = "\n      ".join(
         _hidden_field(name, value)
         for name, value in (
@@ -357,6 +448,7 @@ def _render_form(v: _ValidatedAuthorize, *, error: str | None) -> HTMLResponse:
             ("state", v.state),
             ("scope", v.scope_raw),
             ("resource", v.resource),
+            ("csrf", csrf_token),
         )
         if value is not None
     )

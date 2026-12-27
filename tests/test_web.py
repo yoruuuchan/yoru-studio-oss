@@ -331,3 +331,19 @@ def test_remote_asset_prefix_cannot_be_borrowed(
 
     # The mount point itself is the SPA fallback, not an asset.
     assert client.get("/assets").headers["cache-control"] == "no-store"
+
+
+def test_robots_txt_disallows_all_even_with_spa(
+    settings, tmp_path, monkeypatch
+) -> None:
+    placeholder_client = _client(settings)
+    res1 = placeholder_client.get("/robots.txt")
+    assert res1.status_code == 200
+    assert res1.headers["content-type"].startswith("text/plain")
+    assert res1.text == "User-agent: *\nDisallow: /\n"
+
+    spa_client = _spa_client(settings, tmp_path, monkeypatch)
+    res2 = spa_client.get("/robots.txt")
+    assert res2.status_code == 200
+    assert res2.headers["content-type"].startswith("text/plain")
+    assert res2.text == "User-agent: *\nDisallow: /\n"
